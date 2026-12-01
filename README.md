@@ -46,3 +46,22 @@ edition instead; imported text is saved to the browser's local storage, and
 Your position is saved automatically as you read (in the browser's local
 storage) and offered as "Continue reading" on the home screen — no explicit
 save step needed.
+
+## Presente progresivo (Spanish practice app)
+
+`presente-progresivo/index.html` is a separate, self-contained page with no
+build step. Open it in any browser to use it. Students look at lotería-style
+picture cards and drag tiles (or tap a tile, then tap a slot) to practice
+`estar + gerundio`. The page has three activities:
+
+1. **Arma la oración**: Students complete a sentence with the right form of
+   estar and the gerund. Distractor tiles target common mistakes, such as
+   using ser instead of estar, the wrong ending (*comando*), regularized
+   irregular forms (*leiendo*, *dormiendo*) and the infinitive.
+2. **Forma el gerundio**: Students build the gerund from a stem and an ending
+   (-ando / -iendo / -yendo), including e→i and o→u stem changes.
+3. **¿Qué están haciendo?**: Students match four sentences to four picture
+   cards.
+
+Students get two tries per card. A wrong answer explains the rule that
+applies. Only first-try answers count toward the score.
