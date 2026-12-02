@@ -43,6 +43,14 @@ header .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-be
 .dot.ok{background:var(--ok);border-color:var(--ok)}.dot.bad{background:var(--bad);border-color:var(--bad)}.dot.now{background:var(--oro)}
 .score{font:700 17px Rubik,sans-serif;white-space:nowrap}
 .score small{font:600 15px Nunito,sans-serif;color:var(--soft);margin-left:8px}
+.settings{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;background:var(--panel);border-radius:14px;padding:12px 16px;margin-bottom:18px}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.seg .lbl{font:700 15px Rubik,sans-serif;margin-right:6px}
+.seg button{font:700 16px Rubik,sans-serif;min-height:44px;min-width:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--turq);border-color:var(--turq);color:#fff}
+.fixed-g{background:var(--oro-bg);border-radius:10px;padding:4px 10px}
+.loteria .pic.photo{padding:0;display:block;aspect-ratio:4/3;min-height:0}
+.loteria .pic.photo img{display:block;width:100%;height:100%;object-fit:cover}
 .game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);align-items:start}
 .loteria{background:var(--card);border:4px solid var(--line);border-radius:14px;padding:10px;box-shadow:6px 6px 0 var(--rosa)}
 .loteria .in{border:2px solid var(--line);border-radius:8px;position:relative;display:grid;grid-template-rows:1fr auto;background:var(--turq-bg);overflow:hidden}
@@ -77,7 +85,7 @@ header .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-be
 .fb.bad{background:var(--bad-bg);border-left:6px solid var(--bad)}
 .fb b{font-family:Rubik,sans-serif}
 .fb .en{color:var(--soft);display:block}
-.match{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.match{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:16px}
 .match .loteria{box-shadow:4px 4px 0 var(--turq);padding:6px}
 .match .pic{font-size:clamp(48px,6vw,68px);min-height:130px}
 .match .slot{display:flex;width:100%;min-height:76px;margin-top:10px}
@@ -120,6 +128,10 @@ header .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-be
 
 <main class="band">
   <div class="wrap">
+    <div class="settings" id="settings">
+      <div class="seg" id="seg-what" role="group" aria-label="Qué arrastra el estudiante"><span class="lbl">Fichas</span><button type="button" data-what="estar">Solo estar</button><button type="button" data-what="both">Estar + gerundio</button></div>
+      <div class="seg" role="group" aria-label="Número de opciones"><span class="lbl" id="n-lbl">Opciones por espacio</span><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
+    </div>
     <div class="status">
       <div class="dots" id="dots" aria-label="Progreso"></div>
       <div class="score" id="score"></div>
@@ -200,7 +212,19 @@ const S=[
 ].map((a,i)=>({n:i+1,pic:a[0],subj:a[1],p:a[2],inf:a[3],stem:a[4],end:a[5],decoy:a[6],rest:a[7],en:a[8],ger:a[4]+a[5]}));
 S.forEach(s=>{s.est=ESTAR[s.p];s.sentence=`${s.subj} ${s.est} ${s.ger} ${s.rest}.`;s.change=s.decoy!==s.inf});
 
+// Photos: add an entry per card number, e.g. 3:{src:'img/leer.jpg',credit:'Name / Unsplash'}.
+// Cards without a photo show the emoji picture.
+const PHOTOS={};
+S.forEach(s=>{s.photo=PHOTOS[s.n]||null});
 const LEN=[8,8,4];
+let cfg={what:'both',n:3};
+try{const c=JSON.parse(localStorage.getItem('pp-cfg')||'{}');if(['estar','both'].includes(c.what))cfg.what=c.what;if([2,3,4].includes(c.n))cfg.n=c.n}catch(e){}
+function syncCfg(){
+  document.querySelectorAll('[data-what]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.what===cfg.what)));
+  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===cfg.n)));
+  $('seg-what').hidden=st.mode!==0;
+  $('n-lbl').textContent=st.mode===2?'Cartas por ronda':'Opciones por espacio';
+}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -219,26 +243,24 @@ function wrongGer(s){
   if(s.end==='ando') c.push(s.stem+'iendo');
   if(s.end==='iendo') c.push(s.stem+'ando');
   if(s.end==='yendo') c.push(s.stem+'iendo');
-  c.push(s.inf, s.stem+(s.end==='ando'?'endo':'ando'));
-  return [...new Set(c)].filter(x=>x!==s.ger).slice(0,2);
+  c.push(s.inf, s.stem+(s.end==='ando'?'endo':'ando'), s.stem+(s.end==='iendo'?'endo':'yendo'));
+  return [...new Set(c)].filter(x=>x!==s.ger).slice(0,cfg.n-1);
 }
-function wrongEst(s){
-  const ser=s.p===4||s.p===3?(s.p===4?'son':'somos'):(s.p===0?'soy':s.p===1?'eres':'es');
-  const other=shuffle(ESTAR.filter(e=>e!==s.est))[0];
-  return [other,ser];
-}
+// Distractors in order of how often they get confused with the right form
+const NEAR={estoy:['está','estamos','están'],estás:['está','estoy','están'],está:['están','estoy','estamos'],estamos:['están','está','estoy'],están:['está','estamos','estás']};
+const wrongEst=s=>NEAR[s.est].slice(0,cfg.n-1);
 const tile=(v,cls)=>`<button class="tile ${cls}" type="button" data-v="${esc(v)}">${esc(v)}</button>`;
-const card=(s,cap)=>`<div class="loteria"><div class="in"><span class="num">${s.n}</span><div class="pic" role="img" aria-label="${esc(s.en)}">${s.pic}</div><div class="cap">${cap}</div></div></div>`;
+const card=(s,cap)=>`<div class="loteria"><div class="in"><span class="num">${s.n}</span>${s.photo?`<div class="pic photo"><img src="${esc(s.photo.src)}" alt="${esc(s.en)}" draggable="false"></div>`:`<div class="pic" role="img" aria-label="${esc(s.en)}">${s.pic}</div>`}<div class="cap">${cap}</div></div></div>`;
 
 function start(mode){
   st={mode,round:0,score:0,results:[],deck:shuffle(S),tries:0,cur:null,done:false};
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(+t.dataset.mode===mode)));
-  next();
+  syncCfg();next();
 }
 function status(){
   const n=LEN[st.mode];
   $('dots').innerHTML=Array.from({length:n},(_,i)=>`<span class="dot ${st.results[i]===true?'ok':st.results[i]===false?'bad':i===st.round&&!st.done?'now':''}"></span>`).join('');
-  const total=st.mode===2?n*4:n;
+  const total=st.mode===2?n*cfg.n:n;
   $('score').innerHTML=`${st.score} / ${total} <small>${st.done?'¡Terminado!':`Carta ${Math.min(st.round+1,n)} de ${n}`}</small>`;
 }
 function next(){
@@ -251,26 +273,28 @@ function next(){
 }
 function renderSentence(){
   const s=st.cur=st.deck.pop();
-  const tiles=shuffle([[s.est,'e'],...wrongEst(s).map(v=>[v,'e']),[s.ger,'g'],...wrongGer(s).map(v=>[v,'g'])]);
+  const only=cfg.what==='estar';
+  const tiles=shuffle([[s.est,'e'],...wrongEst(s).map(v=>[v,'e']),...(only?[]:[[s.ger,'g'],...wrongGer(s).map(v=>[v,'g'])])]);
   stage.innerHTML=`<div class="game">${card(s,`${esc(s.subj)}<small>(${esc(s.inf)})</small>`)}
-  <div class="task"><h2>¿Qué está pasando?</h2><p class="hint">Completa la oración con <b>estar</b> y el <b>gerundio</b> de <b>${esc(s.inf)}</b>.</p>
-  <div class="sentence labels"><span>${esc(s.subj)}</span><span class="slot" data-k="${esc(s.est)}" data-label="estar"></span><span class="slot" data-k="${esc(s.ger)}" data-label="gerundio"></span><span>${esc(s.rest)}.</span></div>
+  <div class="task"><h2>¿Qué está pasando?</h2><p class="hint">${only?`Mira el sujeto: <b>${esc(s.subj)}</b>. ¿Qué forma de <b>estar</b> va?`:`Completa la oración con <b>estar</b> y el <b>gerundio</b> de <b>${esc(s.inf)}</b>.`}</p>
+  <div class="sentence labels"><span>${esc(s.subj)}</span><span class="slot" data-k="${esc(s.est)}" data-label="estar"></span>${only?`<span class="fixed-g">${esc(s.ger)}</span>`:`<span class="slot" data-k="${esc(s.ger)}" data-label="gerundio"></span>`}<span>${esc(s.rest)}.</span></div>
   <div class="bank" id="bank">${tiles.map(t=>tile(t[0],t[1])).join('')}</div>${actions()}</div></div>`;
 }
 function renderGerund(){
   const s=st.cur=st.deck.pop();
   const stems=shuffle([...new Set([s.stem,s.decoy])]);
-  const ends=['ando','iendo','yendo'];
+  const order={ando:['iendo','yendo'],iendo:['ando','yendo'],yendo:['iendo','ando']}[s.end];
+  const ends=shuffle([s.end,...order.slice(0,Math.min(cfg.n,3)-1)]);
   stage.innerHTML=`<div class="game">${card(s,`${esc(s.inf)}<small>${esc(s.subj)} ${esc(s.est)}…</small>`)}
   <div class="task"><h2>Forma el gerundio</h2><p class="hint">Arrastra la raíz y la terminación correctas para <b>${esc(s.inf)}</b>.</p>
   <div class="sentence labels"><span>${esc(s.inf)} →</span><span class="slot" data-k="${esc(s.stem)}" data-label="raíz"></span><span class="slot" data-k="${s.end}" data-label="terminación"></span></div>
   <div class="bank" id="bank">${stems.map(v=>tile(v,'st')).join('')}${ends.map(v=>tile(v,'g')).join('')}</div>${actions()}</div></div>`;
 }
 function renderMatch(){
-  const set=[];while(set.length<4)set.push(st.deck.pop());
+  const set=[];while(set.length<cfg.n)set.push(st.deck.pop());
   st.cur=set;
   stage.innerHTML=`<h2 style="margin-bottom:6px">¿Qué están haciendo?</h2><p class="hint" style="margin:0 0 16px;color:var(--soft)">Arrastra cada oración a su carta.</p>
-  <div class="match">${set.map(s=>`<div>${card(s,`Carta ${s.n}`)}<span class="slot" data-k="${esc(s.sentence)}"></span></div>`).join('')}</div>
+  <div class="match" style="--cols:${cfg.n}">${set.map(s=>`<div>${card(s,`Carta ${s.n}`)}<span class="slot" data-k="${esc(s.sentence)}"></span></div>`).join('')}</div>
   <div class="bank" id="bank">${shuffle(set).map(s=>tile(s.sentence,'s')).join('')}</div>${actions()}`;
 }
 const actions=()=>`<div class="actions"><button class="btn main" id="check" type="button" disabled>Comprobar</button></div><div id="fb" aria-live="polite"></div>`;
@@ -292,7 +316,7 @@ function check(){
       fb.innerHTML=`<div class="fb ${wrong.length?'bad':'ok'}"><b>${wrong.length?'Aquí están las respuestas.':'¡Perfecto!'}</b> Lee cada oración en voz alta.</div>`;
       lock();return;
     }
-    fb.innerHTML=`<div class="fb bad"><b>${right} de 4 correctas.</b> Las fichas rojas vuelven al banco. Mira la carta: ¿qué hace la persona y quién lo hace?</div>`;
+    fb.innerHTML=`<div class="fb bad"><b>${right} de ${slots.length} correctas.</b> Las fichas rojas vuelven al banco. Mira la carta: ¿qué hace la persona y quién lo hace?</div>`;
     setTimeout(()=>wrong.forEach(w=>{const t=w.z.querySelector('.tile');if(t)$('bank').appendChild(t);w.z.classList.remove('bad')}),900);
     refresh();return;
   }
@@ -331,7 +355,7 @@ function lock(say){
   st.locked=true;status();$('next').focus();
 }
 function end(){
-  const total=st.mode===2?LEN[2]*4:LEN[st.mode];
+  const total=st.mode===2?LEN[2]*cfg.n:LEN[st.mode];
   const pct=st.score/total;
   const msg=pct>=.9?'¡Eres una estrella!':pct>=.7?'¡Muy bien!':pct>=.5?'¡Vas mejorando!':'Sigue practicando.';
   stage.innerHTML=`<div class="end"><div class="big">${st.score} / ${total}</div><h2 style="margin:14px 0 8px">${msg}</h2><p style="color:var(--soft);margin:0 0 20px">Correctas al primer intento.</p>
@@ -385,6 +409,8 @@ document.addEventListener('pointercancel',e=>endDrag(e,true));
 
 document.addEventListener('click',e=>{
   const tab=e.target.closest('.tab');if(tab)return start(+tab.dataset.mode);
+  const sb=e.target.closest('[data-what],[data-n]');
+  if(sb){if(sb.dataset.what)cfg.what=sb.dataset.what;else cfg.n=+sb.dataset.n;try{localStorage.setItem('pp-cfg',JSON.stringify(cfg))}catch(err){}return start(st.mode)}
   const again=e.target.closest('[data-again]');if(again)return start(+again.dataset.again);
   if(e.target.closest('#check'))return check();
   if(e.target.closest('#next')){st.round++;st.locked=false;return next()}

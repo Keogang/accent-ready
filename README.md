@@ -63,5 +63,19 @@ picture cards and drag tiles (or tap a tile, then tap a slot) to practice
 3. **¿Qué están haciendo?**: Students match four sentences to four picture
    cards.
 
+A settings bar lets the clinician choose:
+
+- **Fichas**: *Solo estar* (students drag only the estar form, and the gerund
+  is already filled in) or *Estar + gerundio*.
+- **Opciones**: 2, 3 or 4 choices per slot. In activity 3 this sets how many
+  cards appear in each round. The app saves the choice in the browser.
+
+Wrong estar choices come from the forms students most often confuse with the
+right one, for example *está* with *están*.
+
+To use photos instead of the emoji pictures, put the image files in
+`presente-progresivo/img/` and add entries to the `PHOTOS` map in
+`index.html`, keyed by card number. Cards without a photo keep the emoji.
+
 Students get two tries per card. A wrong answer explains the rule that
 applies. Only first-try answers count toward the score.
