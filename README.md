@@ -92,8 +92,8 @@ Run `python3 presente-progresivo/build.py` (needs Pillow) to create
   fonts inside. Double-click it on a computer or Chromebook. It runs with no
   internet.
 - **`presente-progresivo-app/`** (also zipped): an installable web app. Upload
-  the folder to any HTTPS host (GitHub Pages, Google Sites can't run it, a
-  district web server can). Open it once on an iPad in Safari, then choose
+  the folder to a web host that serves files over HTTPS, such as GitHub Pages
+  or a district web server. Google Sites can't host it. Open it once on an iPad in Safari, then choose
   Share > Add to Home Screen. It caches every file on first visit, so it keeps
   working offline. Change `VERSION` in `build.py` after editing the app so
   iPads pick up the new copy.
