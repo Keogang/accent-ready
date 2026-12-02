@@ -82,3 +82,22 @@ block-building photos or the soccer photos.
 
 Students get two tries per card. A wrong answer explains the rule that
 applies. Only first-try answers count toward the score.
+
+### Downloadable copies
+
+Run `python3 presente-progresivo/build.py` (needs Pillow) to create
+`presente-progresivo/dist/`:
+
+- **`presente-progresivo-offline.html`**: a single file with the photos and
+  fonts inside. Double-click it on a computer or Chromebook. It runs with no
+  internet.
+- **`presente-progresivo-app/`** (also zipped): an installable web app. Upload
+  the folder to any HTTPS host (GitHub Pages, Google Sites can't run it, a
+  district web server can). Open it once on an iPad in Safari, then choose
+  Share > Add to Home Screen. It caches every file on first visit, so it keeps
+  working offline. Change `VERSION` in `build.py` after editing the app so
+  iPads pick up the new copy.
+
+The fonts in `presente-progresivo/fonts/` (Rubik and Nunito) use the SIL Open
+Font License.
+
