@@ -101,9 +101,17 @@ header .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-be
 .guide li{margin-bottom:4px}
 .guide .ex{font-family:Rubik,sans-serif;font-weight:700}
 .guide mark{background:var(--oro-bg);color:inherit;padding:0 3px;border-radius:4px}
+.loteria .num{z-index:1;background:var(--card);border-radius:6px;padding:0 7px;font-size:18px}
+.credits{margin-top:24px;font-size:14px}
+.credits summary{cursor:pointer;font-weight:700}
+.credits ol{columns:3 14em;padding-left:0;list-style:none;margin:10px 0 0}
+.credits a{color:inherit}
+.loteria .pic.photo{aspect-ratio:1/1}
 .foot{font-size:14px;color:var(--soft);margin-top:20px}
 @media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.loteria .pic{min-height:170px}.match{grid-template-columns:repeat(2,minmax(0,1fr))}.guide .cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.game .loteria{max-width:420px;width:100%;justify-self:center}}
+.loteria .cap:empty{display:none}
+@media(max-width:600px){.game .loteria{max-width:300px}}
 @media(prefers-reduced-motion:reduce){.slot.bad{animation:none}.tile{transition:none}}
 </style>
 
@@ -171,9 +179,11 @@ header .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-be
           <li><b>e → i</b>: <span class="ex">pedir → pidiendo, servir → sirviendo, decir → diciendo</span></li>
           <li><b>o → u</b>: <span class="ex">dormir → durmiendo, morir → muriendo</span></li>
         </ul>
+        <p style="margin:10px 0 0">Reflexivos: <span class="ex">la niña se está lavando las manos</span>.</p>
         <p style="margin:10px 0 0">Use <b>estar</b>, not <b>ser</b>: <span class="ex">Ana está leyendo</span>, not <s>Ana es leyendo</s>.</p>
       </div>
     </div>
+    <details class="credits"><summary>Créditos de las fotos (Pexels)</summary><ol id="credits"></ol></details>
   </div>
 </section>
 
@@ -181,41 +191,83 @@ header .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-be
 {
 const PRON=['yo','tú','él / ella / usted','nosotros','ellos / ellas / ustedes'];
 const ESTAR=['estoy','estás','está','estamos','están'];
-// pic, subject, person, infinitive, stem, ending, decoy stem, rest of sentence, English
+// n, photo file, subject, person (2 = él/ella, 4 = ellos), infinitive, stem, ending, decoy stem ("" = infinitive), "se" for reflexives, rest of sentence, English, look-alike group
 const S=[
-['🧒🏽⚽','Carlos',2,'jugar','jug','ando','jugar','al fútbol','Carlos is playing soccer.'],
-['👩‍🍳🍳','Mi mamá',2,'cocinar','cocin','ando','cocinar','la cena','My mom is cooking dinner.'],
-['👧📖','Ana',2,'leer','le','yendo','leer','un libro','Ana is reading a book.'],
-['😴🛏️','Yo',0,'dormir','durm','iendo','dorm','en la cama','I am sleeping in bed.'],
-['🎤🎶','Tú',1,'cantar','cant','ando','cantar','una canción','You are singing a song.'],
-['🏊‍♀️🏊‍♂️','Nosotros',3,'nadar','nad','ando','nadar','en la piscina','We are swimming in the pool.'],
-['🍝🍽️','Ellos',4,'comer','com','iendo','comer','pasta','They are eating pasta.'],
-['✍️📝','Ella',2,'escribir','escrib','iendo','escribir','una carta','She is writing a letter.'],
-['💃🕺','Ustedes',4,'bailar','bail','ando','bailar','salsa','You all are dancing salsa.'],
-['👩‍🏫🗣️','La profesora',2,'hablar','habl','ando','hablar','con la clase','The teacher is talking with the class.'],
-['🏃💨','Yo',0,'correr','corr','iendo','correr','en el parque','I am running in the park.'],
-['📺🍿','Mis hermanos',4,'ver','v','iendo','ver','la tele','My siblings are watching TV.'],
-['🥤💧','Tú',1,'beber','beb','iendo','beber','agua','You are drinking water.'],
-['🙋❓','El estudiante',2,'pedir','pid','iendo','ped','ayuda','The student is asking for help.'],
-['🎧🎵','Nosotros',3,'oír','o','yendo','oír','música','We are listening to music.'],
-['🧹✨','Yo',0,'limpiar','limpi','ando','limpiar','mi cuarto','I am cleaning my room.'],
-['🎁🎁','Ellas',4,'traer','tra','yendo','traer','regalos','They are bringing gifts.'],
-['🚲🌳','Pedro',2,'montar','mont','ando','montar','en bicicleta','Pedro is riding a bike.'],
-['🎨🖌️','Tú',1,'pintar','pint','ando','pintar','un cuadro','You are painting a picture.'],
-['📚✏️','Ustedes',4,'estudiar','estudi','ando','estudiar','para el examen','You all are studying for the test.'],
-['🧑‍🍳🍲','El mesero',2,'servir','sirv','iendo','serv','la sopa','The waiter is serving the soup.'],
-['👷🧱','Los obreros',4,'construir','constru','yendo','construir','una casa','The workers are building a house.'],
-['🎮🕹️','Nosotros',3,'jugar','jug','ando','jugar','videojuegos','We are playing video games.'],
-['👵📞','Mi abuela',2,'decir','dic','iendo','dec','hola','My grandma is saying hello.'],
-['🛒🍎','Mi papá',2,'comprar','compr','ando','comprar','fruta','My dad is buying fruit.'],
-['🍕🤝','Yo',0,'compartir','compart','iendo','compartir','la pizza','I am sharing the pizza.']
-].map((a,i)=>({n:i+1,pic:a[0],subj:a[1],p:a[2],inf:a[3],stem:a[4],end:a[5],decoy:a[6],rest:a[7],en:a[8],ger:a[4]+a[5]}));
-S.forEach(s=>{s.est=ESTAR[s.p];s.sentence=`${s.subj} ${s.est} ${s.ger} ${s.rest}.`;s.change=s.decoy!==s.inf});
+[1, "01_eating_solo.jpg", "La niña", 2, "comer", "com", "iendo", "", "", "pan", "The girl is eating bread.", ""],
+[2, "02_drinking_solo.jpg", "El bebé", 2, "beber", "beb", "iendo", "", "", "de un vaso", "The baby is drinking from a glass.", ""],
+[3, "03_throwing_solo.jpg", "El niño", 2, "lanzar", "lanz", "ando", "", "", "la pelota", "The boy is throwing the ball.", ""],
+[4, "04_kicking_solo.jpg", "El niño", 2, "patear", "pate", "ando", "", "", "la pelota", "The boy is kicking the ball.", "futbol"],
+[5, "05_shooting_basketball_solo.jpg", "El niño", 2, "tirar", "tir", "ando", "", "", "a la canasta", "The boy is shooting the basketball.", "basket"],
+[6, "06_jumping_solo.jpg", "El niño", 2, "saltar", "salt", "ando", "", "", "en un charco", "The boy is jumping in a puddle.", ""],
+[7, "07_brushing_teeth_solo.jpg", "El bebé", 2, "cepillar", "cepill", "ando", "", "se", "los dientes", "The baby is brushing his teeth.", ""],
+[8, "08_sleeping_solo.jpg", "La niña", 2, "dormir", "durm", "iendo", "dorm", "", "con su osito", "The girl is sleeping with her teddy bear.", ""],
+[9, "09_riding_bike_solo.jpg", "El niño", 2, "montar", "mont", "ando", "", "", "en bicicleta", "The boy is riding a bike.", ""],
+[10, "10_washing_hands_solo.jpg", "La niña", 2, "lavar", "lav", "ando", "", "se", "las manos", "The girl is washing her hands.", ""],
+[11, "11_reading_duo.jpg", "Las niñas", 4, "leer", "le", "yendo", "", "", "un libro", "The girls are reading a book.", ""],
+[12, "12_throwing_catching_duo.jpg", "Los niños", 4, "lanzar", "lanz", "ando", "", "", "la pelota", "The boys are throwing the ball.", "basket"],
+[13, "13_building_duo.jpg", "Los niños", 4, "construir", "constru", "yendo", "", "", "una torre", "The children are building a tower.", "bloques"],
+[14, "14_kicking_soccer_duo.jpg", "Los niños", 4, "patear", "pate", "ando", "", "", "la pelota", "The children are kicking the ball.", "futbol"],
+[15, "15_eating_group.jpg", "Los estudiantes", 4, "comer", "com", "iendo", "", "", "el almuerzo", "The students are eating lunch.", ""],
+[16, "16_playing_soccer_group.jpg", "Los niños", 4, "jugar", "jug", "ando", "", "", "al fútbol", "The boys are playing soccer.", "futbol"],
+[17, "17_running_group.jpg", "Los niños", 4, "correr", "corr", "iendo", "", "", "en el parque", "The children are running in the park.", ""],
+[18, "18_playing_parachute_group.jpg", "Los niños", 4, "jugar", "jug", "ando", "", "", "con un paracaídas", "The children are playing with a parachute.", ""],
+[19, "19_reading_group.jpg", "Los niños", 4, "leer", "le", "yendo", "", "", "en la biblioteca", "The children are reading in the library.", ""],
+[20, "20_building_group.jpg", "Los niños", 4, "jugar", "jug", "ando", "", "", "con bloques", "The children are playing with blocks.", "bloques"],
+[21, "21_boy_eating.jpg", "El niño", 2, "comer", "com", "iendo", "", "", "una manzana", "The boy is eating an apple.", ""],
+[22, "22_boy_drinking.jpg", "El niño", 2, "beber", "beb", "iendo", "", "", "agua", "The boy is drinking water.", ""],
+[23, "23_boy_running.jpg", "El niño", 2, "correr", "corr", "iendo", "", "", "en el parque", "The boy is running in the park.", ""],
+[24, "24_boy_drawing.jpg", "El niño", 2, "dibujar", "dibuj", "ando", "", "", "con un lápiz de color", "The boy is drawing with a colored pencil.", ""],
+[25, "25_boy_dancing.jpg", "El niño", 2, "bailar", "bail", "ando", "", "", "", "The boy is dancing.", ""],
+[26, "26_girl_eating.jpg", "La niña", 2, "comer", "com", "iendo", "", "", "una manzana", "The girl is eating an apple.", ""],
+[27, "27_girl_drinking.jpg", "La niña", 2, "beber", "beb", "iendo", "", "", "agua", "The girl is drinking water.", ""],
+[28, "28_girl_dancing.jpg", "La niña", 2, "bailar", "bail", "ando", "", "", "", "The girl is dancing.", ""],
+[29, "29_girl_reading.jpg", "La niña", 2, "leer", "le", "yendo", "", "", "un libro", "The girl is reading a book.", ""],
+[30, "30_girl_jumping_rope.jpg", "La niña", 2, "saltar", "salt", "ando", "", "", "la cuerda", "The girl is jumping rope.", ""],
+[31, "31_man_eating.jpg", "El hombre", 2, "comer", "com", "iendo", "", "", "un taco", "The man is eating a taco.", ""],
+[32, "32_man_drinking.jpg", "El hombre", 2, "beber", "beb", "iendo", "", "", "agua", "The man is drinking water.", ""],
+[33, "33_man_cooking.jpg", "El hombre", 2, "cocinar", "cocin", "ando", "", "", "en la cocina", "The man is cooking in the kitchen.", ""],
+[34, "34_man_reading.jpg", "El hombre", 2, "leer", "le", "yendo", "", "", "un libro", "The man is reading a book.", ""],
+[35, "35_man_walking.jpg", "El hombre", 2, "caminar", "camin", "ando", "", "", "", "The man is walking.", ""],
+[36, "36_woman_eating.jpg", "La mujer", 2, "comer", "com", "iendo", "", "", "fruta", "The woman is eating fruit.", ""],
+[37, "37_woman_drinking.jpg", "La mujer", 2, "beber", "beb", "iendo", "", "", "agua", "The woman is drinking water.", ""],
+[38, "38_woman_cooking.jpg", "La mujer", 2, "cocinar", "cocin", "ando", "", "", "en la cocina", "The woman is cooking in the kitchen.", ""],
+[39, "39_woman_reading.jpg", "La mujer", 2, "leer", "le", "yendo", "", "", "un libro", "The woman is reading a book.", ""],
+[40, "40_woman_walking.jpg", "La mujer", 2, "caminar", "camin", "ando", "", "", "por la calle", "The woman is walking down the street.", ""],
+[41, "41_dad_child_playing_ball.jpg", "El papá y su hijo", 4, "jugar", "jug", "ando", "", "", "al fútbol", "Dad and his son are playing soccer.", "futbol"],
+[42, "42_dad_reading_child.jpg", "El papá y su hijo", 4, "leer", "le", "yendo", "", "", "un libro", "Dad and his son are reading a book.", ""],
+[43, "43_dad_child_eating.jpg", "Ellos", 4, "comer", "com", "iendo", "", "", "el desayuno", "They are eating breakfast.", ""],
+[44, "44_mom_child_playing.jpg", "La mamá y su bebé", 4, "jugar", "jug", "ando", "", "", "con juguetes", "Mom and her baby are playing with toys.", ""],
+[45, "45_mom_child_cooking.jpg", "La mamá y su hija", 4, "cocinar", "cocin", "ando", "", "", "juntas", "Mom and her daughter are cooking together.", ""],
+[46, "46_mom_reading_child.jpg", "La mamá y su bebé", 4, "leer", "le", "yendo", "", "", "un cuento", "Mom and her baby are reading a story.", ""],
+[47, "47_mom_child_walking.jpg", "Ellos", 4, "caminar", "camin", "ando", "", "", "de la mano", "They are walking hand in hand.", ""],
+[48, "48_man_woman_eating.jpg", "El hombre y la mujer", 4, "comer", "com", "iendo", "", "", "en un café", "The man and the woman are eating at a café.", ""],
+[49, "49_family_eating.jpg", "Ellos", 4, "comer", "com", "iendo", "", "", "juntos", "They are eating together.", ""],
+[50, "50_family_playing.jpg", "Ellos", 4, "jugar", "jug", "ando", "", "", "en el parque", "They are playing in the park.", ""],
+[51, "51_girl_swimming.jpg", "La niña", 2, "nadar", "nad", "ando", "", "", "en la piscina", "The girl is swimming in the pool.", ""],
+[52, "52_girl_singing.jpg", "La niña", 2, "cantar", "cant", "ando", "", "", "con un micrófono", "The girl is singing with a microphone.", ""],
+[53, "53_girl_clapping.jpg", "La bebé", 2, "aplaudir", "aplaud", "iendo", "", "", "", "The baby is clapping.", ""],
+[54, "54_girl_waving.jpg", "La niña", 2, "saludar", "salud", "ando", "", "", "con la mano", "The girl is waving.", ""],
+[55, "55_boy_pointing.jpg", "El niño", 2, "señalar", "señal", "ando", "", "", "un cuadro", "The boy is pointing at a painting.", ""],
+[56, "56_girl_laughing.jpg", "La niña", 2, "reír", "r", "iendo", "re", "", "", "The girl is laughing.", ""],
+[57, "57_mom_child_hugging.jpg", "La mamá y su hija", 4, "abrazar", "abraz", "ando", "", "se", "", "Mom and her daughter are hugging.", ""],
+[58, "58_boy_climbing.jpg", "El niño", 2, "trepar", "trep", "ando", "", "", "en el parque", "The boy is climbing at the playground.", ""],
+[59, "59_girl_sliding.jpg", "La niña", 2, "deslizar", "desliz", "ando", "", "se", "por el tobogán", "The girl is going down the slide.", ""],
+[60, "60_boy_swinging.jpg", "El niño", 2, "columpiar", "columpi", "ando", "", "se", "", "The boy is swinging.", ""],
+[61, "61_children_digging.jpg", "Los niños", 4, "cavar", "cav", "ando", "", "", "en la arena", "The children are digging in the sand.", ""],
+[62, "62_girl_painting.jpg", "La niña", 2, "pintar", "pint", "ando", "", "", "un cuadro", "The girl is painting a picture.", ""],
+[63, "63_boy_writing.jpg", "El niño", 2, "escribir", "escrib", "iendo", "", "", "", "The boy is writing.", ""],
+[64, "64_girl_listening.jpg", "La niña", 2, "escuchar", "escuch", "ando", "", "", "música", "The girl is listening to music.", ""],
+[65, "65_dad_child_talking.jpg", "El papá y su hijo", 4, "hablar", "habl", "ando", "", "", "", "Dad and his son are talking.", ""],
+[66, "66_boy_counting.jpg", "El niño", 2, "contar", "cont", "ando", "", "", "monedas", "The boy is counting coins.", ""],
+[67, "67_girl_pushing.jpg", "La niña", 2, "empujar", "empuj", "ando", "", "", "un carrito", "The girl is pushing a cart.", ""],
+[68, "68_boy_pulling.jpg", "El niño", 2, "jalar", "jal", "ando", "", "", "un carrito", "The boy is pulling a wagon.", ""],
+[69, "69_dad_carrying_child.jpg", "El papá", 2, "cargar", "carg", "ando", "", "", "a su hijo", "Dad is carrying his son.", ""],
+[70, "70_children_sharing.jpg", "Los niños", 4, "compartir", "compart", "iendo", "", "", "los bloques", "The children are sharing the blocks.", "bloques"]
+].map(a=>({n:a[0],photo:'img/'+a[1],subj:a[2],p:a[3],inf:a[4],stem:a[5],end:a[6],decoy:a[7]||a[4],pre:a[8],rest:a[9],en:a[10],t:a[11],ger:a[5]+a[6]}));
+S.forEach(s=>{s.est=ESTAR[s.p];s.show=s.inf+(s.pre?'se':'');s.sentence=[s.subj,s.pre,s.est,s.ger,s.rest].filter(Boolean).join(' ')+'.';s.change=s.decoy!==s.inf;s.k=s.subj+'|'+s.inf});
+// Photo credits (Pexels license: free to use, attribution not required)
+const CREDITS=[[1, "KATRIN BOLOVTSOVA", "https://www.pexels.com/photo/a-little-girl-eating-bread-over-the-dining-table-4867374/"], [2, "Vanessa Loring", "https://www.pexels.com/photo/a-toddler-drinking-on-a-glass-5082965/"], [3, "Pixabay", "https://www.pexels.com/photo/boy-wearing-blue-and-white-3-jersey-about-to-pitch-a-baseball-209975/"], [4, "Марина Шишкина", "https://www.pexels.com/photo/boy-kicking-a-soccer-ball-10347890/"], [5, "Norma Mortenson", "https://www.pexels.com/photo/back-view-of-a-boy-shooting-on-a-basketball-court-8457962/"], [6, "Luna Lovegood", "https://www.pexels.com/photo/boy-jumping-near-grass-at-daytime-1104014/"], [7, "MART PRODUCTION", "https://www.pexels.com/photo/photograph-of-a-baby-brushing-his-teeth-7491461/"], [8, "Ketut Subiyanto", "https://www.pexels.com/photo/photo-of-a-sleeping-girl-4815380/"], [9, "Caleb Oquendo", "https://www.pexels.com/photo/a-boy-riding-a-bicycle-8017590/"], [10, "cottonbro studio", "https://www.pexels.com/photo/girl-washing-her-hands-7086220/"], [11, "Gustavo Fring", "https://www.pexels.com/photo/two-girls-reading-book-together-5621973/"], [12, "Norma Mortenson", "https://www.pexels.com/photo/boys-throwing-a-basketball-ball-between-each-other-8457973/"], [13, "cottonbro studio", "https://www.pexels.com/photo/two-children-playing-with-lego-blocks-on-floor-3661453/"], [14, "Kampus Production", "https://www.pexels.com/photo/children-playing-football-an-a-park-8813565/"], [15, "Yan Krukau", "https://www.pexels.com/photo/students-eating-their-snacks-at-the-school-canteen-8617514/"], [16, "Iman Taufik", "https://www.pexels.com/photo/boys-playing-ball-on-the-street-12046115/"], [17, "Yakup Polat", "https://www.pexels.com/photo/group-of-children-running-in-garden-16724787/"], [18, "Macourt Media", "https://www.pexels.com/photo/children-playing-with-multi-colored-giant-cloth-17229900/"], [19, "Ron Lach", "https://www.pexels.com/photo/group-of-students-reading-a-book-10638213/"], [20, "Ksenia Chernaya", "https://www.pexels.com/photo/children-playing-with-colorful-wooden-blocks-8535193/"], [21, "Th2city Santana", "https://www.pexels.com/photo/young-boy-excitedly-biting-a-fresh-apple-30568071/"], [22, "Elizabeth Castillo", "https://www.pexels.com/photo/close-up-photo-of-a-boy-drinking-water-from-a-glass-7165327/"], [23, "Mikhail Nilov", "https://www.pexels.com/photo/a-side-view-of-a-young-boy-in-striped-shirt-running-at-the-park-8922623/"], [24, "Boris Hamer", "https://www.pexels.com/photo/boy-while-drawing-19364658/"], [25, "Jessica Pope", "https://www.pexels.com/photo/photo-of-a-boy-in-white-shirt-dancing-13198529/"], [26, "Nastya Korenkova", "https://www.pexels.com/photo/a-kid-biting-a-fruit-9294639/"], [27, "Alena Darmel", "https://www.pexels.com/photo/a-young-girl-drinking-water-8158284/"], [28, "RDNE Stock project", "https://www.pexels.com/photo/girl-in-pink-shirt-and-denim-short-dancing-8034615/"], [29, "Mikhail Nilov", "https://www.pexels.com/photo/a-young-girl-reading-a-book-8922367/"], [30, "Antonius Ferret", "https://www.pexels.com/photo/girl-with-skipping-rope-5275791/"], [31, "Mikhail Nilov", "https://www.pexels.com/photo/man-in-green-and-yellow-shirt-eating-8920148/"], [32, "Andrea Piacquadio", "https://www.pexels.com/photo/man-in-black-crew-neck-shirt-drinking-water-3776811/"], [33, "Annushka Ahuja", "https://www.pexels.com/photo/man-turning-the-stove-on-8055149/"], [34, "KoolShooters", "https://www.pexels.com/photo/man-reading-book-6981606/"], [35, "Ketut Subiyanto", "https://www.pexels.com/photo/man-walking-along-brick-wall-with-sports-bag-5036971/"], [36, "Nathan Cowley", "https://www.pexels.com/photo/smiling-woman-eating-healthy-1153367/"], [37, "Miriam Alonso", "https://www.pexels.com/photo/a-woman-drinking-a-glass-of-water-7592977/"], [38, "Annushka Ahuja", "https://www.pexels.com/photo/woman-cooking-at-the-kitchen-8054748/"], [39, "Rachel Claire", "https://www.pexels.com/photo/woman-sitting-in-a-living-room-reading-a-book-8112998/"], [40, "Gustavo Fring", "https://www.pexels.com/photo/woman-with-her-hands-in-her-pockets-while-walking-5642153/"], [41, "Ketut Subiyanto", "https://www.pexels.com/photo/man-in-black-t-shirt-playing-with-boy-in-brown-overall-and-soccer-ball-4933837/"], [42, "Timur Weber", "https://www.pexels.com/photo/a-man-reading-a-book-to-a-boy-9127746/"], [43, "Mikhail Nilov", "https://www.pexels.com/photo/father-and-daughter-eating-breakfast-together-8120000/"], [44, "Polina Tankilevitch", "https://www.pexels.com/photo/mother-and-child-playing-together-6743162/"], [45, "Kamaji Ogino", "https://www.pexels.com/photo/mother-and-daughter-cooking-in-kitchen-5093993/"], [46, "Lina Kivaka", "https://www.pexels.com/photo/1741231/"], [47, "Barbara Olsen", "https://www.pexels.com/photo/a-mother-and-child-walking-together-while-holding-hands-7879508/"], [48, "Kampus Production", "https://www.pexels.com/photo/a-woman-and-man-eating-together-6605240/"], [49, "Annushka Ahuja", "https://www.pexels.com/photo/family-eating-by-table-8054817/"], [50, "RDNE Stock project", "https://www.pexels.com/photo/a-family-playing-outside-8798756/"], [51, "Anil Sharma", "https://www.pexels.com/photo/young-swimmer-in-vibrant-pool-performing-freestyle-30642812/"], [52, "cottonbro studio", "https://www.pexels.com/photo/photo-of-a-kid-using-a-microphone-while-singing-9643908/"], [53, "Darwin Pala", "https://www.pexels.com/photo/photo-of-a-child-in-a-yellow-shirt-sitting-on-the-grass-7466373/"], [54, "Vadim Malitskii", "https://www.pexels.com/photo/young-girl-waving-in-scenic-outdoor-setting-31373245/"], [55, "Helena Jankovičová Kováčová", "https://www.pexels.com/photo/young-boy-exploring-art-gallery-exhibition-30838550/"], [56, "Amina Filkins", "https://www.pexels.com/photo/joyful-black-girl-laughing-against-white-wall-5561449/"], [57, "Arina Krasnikova", "https://www.pexels.com/photo/woman-in-beige-sweater-hugging-her-daughter-5103916/"], [58, "Lindsay Neuenschwander", "https://www.pexels.com/photo/child-climbing-rope-structure-in-playground-outdoors-37053489/"], [59, "RDNE Stock project", "https://www.pexels.com/photo/happy-girl-playing-on-slide-in-the-park-8523485/"], [60, "Ron Lach", "https://www.pexels.com/photo/boy-in-school-uniform-swinging-in-school-gymnasium-10646532/"], [61, "Kampus Production", "https://www.pexels.com/photo/kids-creating-a-hole-on-the-brown-sand-8926059/"], [62, "Vlada Karpovich", "https://www.pexels.com/photo/girl-paints-at-the-table-7025971/"], [63, "RDNE Stock project", "https://www.pexels.com/photo/boy-with-afro-hair-holding-a-pencil-8364060/"], [64, "Andrea Piacquadio", "https://www.pexels.com/photo/photo-of-girl-wearing-white-headset-3755500/"], [65, "August de Richelieu", "https://www.pexels.com/photo/father-talking-to-his-son-4260102/"], [66, "cottonbro studio", "https://www.pexels.com/photo/a-boy-putting-the-coins-on-a-glass-jar-7118210/"], [67, "Polesie Toys", "https://www.pexels.com/photo/a-young-girl-pushing-a-cart-toy-5997675/"], [68, "Polesie Toys", "https://www.pexels.com/photo/smiling-boy-walking-with-toy-trailer-in-garden-27738496/"], [69, "Ketut Subiyanto", "https://www.pexels.com/photo/father-carrying-his-son-on-shoulders-4933835/"], [70, "cottonbro studio", "https://www.pexels.com/photo/children-sitting-down-on-the-floor-playing-with-lego-blocks-3661454/"]];
 
-// Photos: add an entry per card number, e.g. 3:{src:'img/leer.jpg',credit:'Name / Unsplash'}.
-// Cards without a photo show the emoji picture.
-const PHOTOS={};
-S.forEach(s=>{s.photo=PHOTOS[s.n]||null});
 const LEN=[8,8,4];
 let cfg={what:'both',n:3};
 try{const c=JSON.parse(localStorage.getItem('pp-cfg')||'{}');if(['estar','both'].includes(c.what))cfg.what=c.what;if([2,3,4].includes(c.n))cfg.n=c.n}catch(e){}
@@ -232,6 +284,7 @@ const stage=$('stage');
 let st={mode:0,round:0,score:0,results:[],deck:[],tries:0,cur:null,done:false};
 
 function rule(s){
+  if(s.inf==='reír') return `<b>reír</b> drops the e of the stem: r + iendo = <b>riendo</b> (not reiendo).`;
   if(s.change) return `<b>${s.inf}</b> has a stem change in the gerund: ${s.decoy}- → <b>${s.stem}-</b>, so <b>${s.ger}</b>.`;
   if(s.end==='yendo') return `The stem <b>${s.stem}-</b> ends in a vowel, so -iendo becomes <b>-yendo</b>: ${s.ger}.`;
   if(s.end==='ando') return `<b>-ar</b> verbs: drop -ar, add <b>-ando</b>: ${s.inf} → ${s.ger}.`;
@@ -250,10 +303,12 @@ function wrongGer(s){
 const NEAR={estoy:['está','estamos','están'],estás:['está','estoy','están'],está:['están','estoy','estamos'],estamos:['están','está','estoy'],están:['está','estamos','estás']};
 const wrongEst=s=>NEAR[s.est].slice(0,cfg.n-1);
 const tile=(v,cls)=>`<button class="tile ${cls}" type="button" data-v="${esc(v)}">${esc(v)}</button>`;
-const card=(s,cap)=>`<div class="loteria"><div class="in"><span class="num">${s.n}</span>${s.photo?`<div class="pic photo"><img src="${esc(s.photo.src)}" alt="${esc(s.en)}" draggable="false"></div>`:`<div class="pic" role="img" aria-label="${esc(s.en)}">${s.pic}</div>`}<div class="cap">${cap}</div></div></div>`;
+const card=(s,cap)=>`<div class="loteria"><div class="in"><span class="num">${s.n}</span><div class="pic photo"><img src="${esc(s.photo)}" alt="${esc(s.en)}" draggable="false"></div><div class="cap">${cap}</div></div></div>`;
 
 function start(mode){
-  st={mode,round:0,score:0,results:[],deck:shuffle(S),tries:0,cur:null,done:false};
+  let deck=shuffle(S);
+  if(mode===1){const seen=new Set();deck=deck.filter(s=>!seen.has(s.inf)&&seen.add(s.inf))}
+  st={mode,round:0,score:0,results:[],deck,tries:0,cur:null,done:false};
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(+t.dataset.mode===mode)));
   syncCfg();next();
 }
@@ -275,9 +330,9 @@ function renderSentence(){
   const s=st.cur=st.deck.pop();
   const only=cfg.what==='estar';
   const tiles=shuffle([[s.est,'e'],...wrongEst(s).map(v=>[v,'e']),...(only?[]:[[s.ger,'g'],...wrongGer(s).map(v=>[v,'g'])])]);
-  stage.innerHTML=`<div class="game">${card(s,`${esc(s.subj)}<small>(${esc(s.inf)})</small>`)}
-  <div class="task"><h2>¿Qué está pasando?</h2><p class="hint">${only?`Mira el sujeto: <b>${esc(s.subj)}</b>. ¿Qué forma de <b>estar</b> va?`:`Completa la oración con <b>estar</b> y el <b>gerundio</b> de <b>${esc(s.inf)}</b>.`}</p>
-  <div class="sentence labels"><span>${esc(s.subj)}</span><span class="slot" data-k="${esc(s.est)}" data-label="estar"></span>${only?`<span class="fixed-g">${esc(s.ger)}</span>`:`<span class="slot" data-k="${esc(s.ger)}" data-label="gerundio"></span>`}<span>${esc(s.rest)}.</span></div>
+  stage.innerHTML=`<div class="game">${card(s,`${esc(s.subj)}<small>(${esc(s.show)})</small>`)}
+  <div class="task"><h2>¿Qué está pasando?</h2><p class="hint">${only?`Mira el sujeto: <b>${esc(s.subj)}</b>. ¿Qué forma de <b>estar</b> va?`:`Completa la oración con <b>estar</b> y el <b>gerundio</b> de <b>${esc(s.show)}</b>.`}</p>
+  <div class="sentence labels"><span>${esc(s.subj)}${s.pre?' '+s.pre:''}</span><span class="slot" data-k="${esc(s.est)}" data-label="estar"></span>${only?`<span class="fixed-g">${esc(s.ger)}</span>`:`<span class="slot" data-k="${esc(s.ger)}" data-label="gerundio"></span>`}${s.rest?`<span>${esc(s.rest)}.</span>`:'<span>.</span>'}</div>
   <div class="bank" id="bank">${tiles.map(t=>tile(t[0],t[1])).join('')}</div>${actions()}</div></div>`;
 }
 function renderGerund(){
@@ -285,16 +340,18 @@ function renderGerund(){
   const stems=shuffle([...new Set([s.stem,s.decoy])]);
   const order={ando:['iendo','yendo'],iendo:['ando','yendo'],yendo:['iendo','ando']}[s.end];
   const ends=shuffle([s.end,...order.slice(0,Math.min(cfg.n,3)-1)]);
-  stage.innerHTML=`<div class="game">${card(s,`${esc(s.inf)}<small>${esc(s.subj)} ${esc(s.est)}…</small>`)}
+  stage.innerHTML=`<div class="game">${card(s,`${esc(s.show)}<small>${esc(s.subj)}${s.pre?' '+s.pre:''} ${esc(s.est)}…</small>`)}
   <div class="task"><h2>Forma el gerundio</h2><p class="hint">Arrastra la raíz y la terminación correctas para <b>${esc(s.inf)}</b>.</p>
   <div class="sentence labels"><span>${esc(s.inf)} →</span><span class="slot" data-k="${esc(s.stem)}" data-label="raíz"></span><span class="slot" data-k="${s.end}" data-label="terminación"></span></div>
   <div class="bank" id="bank">${stems.map(v=>tile(v,'st')).join('')}${ends.map(v=>tile(v,'g')).join('')}</div>${actions()}</div></div>`;
 }
 function renderMatch(){
-  const set=[];while(set.length<cfg.n)set.push(st.deck.pop());
+  const set=[],skip=[];
+  while(set.length<cfg.n&&st.deck.length){const c=st.deck.pop();if(set.some(o=>o.k===c.k||(c.t&&o.t===c.t)))skip.push(c);else set.push(c)}
+  st.deck.unshift(...skip);
   st.cur=set;
   stage.innerHTML=`<h2 style="margin-bottom:6px">¿Qué están haciendo?</h2><p class="hint" style="margin:0 0 16px;color:var(--soft)">Arrastra cada oración a su carta.</p>
-  <div class="match" style="--cols:${cfg.n}">${set.map(s=>`<div>${card(s,`Carta ${s.n}`)}<span class="slot" data-k="${esc(s.sentence)}"></span></div>`).join('')}</div>
+  <div class="match" style="--cols:${cfg.n}">${set.map(s=>`<div>${card(s,'')}<span class="slot" data-k="${esc(s.sentence)}"></span></div>`).join('')}</div>
   <div class="bank" id="bank">${shuffle(set).map(s=>tile(s.sentence,'s')).join('')}</div>${actions()}`;
 }
 const actions=()=>`<div class="actions"><button class="btn main" id="check" type="button" disabled>Comprobar</button></div><div id="fb" aria-live="polite"></div>`;
@@ -428,6 +485,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel.classList.remove('sel');sel=null}});
 
+$('credits').innerHTML=CREDITS.map(c=>`<li>${c[0]}. <a href="${esc(c[2])}">${esc(c[1])}</a></li>`).join('');
 const boot=d=>start(d&&Number.isInteger(d.mode)?d.mode:0);
 window.claude?.hot?.snapshot?.(()=>({mode:st.mode}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

@@ -73,9 +73,12 @@ A settings bar lets the clinician choose:
 Wrong estar choices come from the forms students most often confuse with the
 right one, for example *está* with *están*.
 
-To use photos instead of the emoji pictures, put the image files in
-`presente-progresivo/img/` and add entries to the `PHOTOS` map in
-`index.html`, keyed by card number. Cards without a photo keep the emoji.
+The 70 picture cards use royalty-free Pexels photos, stored in
+`presente-progresivo/img/` as 640×640 JPEGs. The `S` array in `index.html`
+holds each card's Spanish sentence (subject, verb, stem, ending and the rest
+of the sentence). Photo credits appear at the bottom of the page. Activity 3
+never puts look-alike photos in the same round, such as the two
+block-building photos or the soccer photos.
 
 Students get two tries per card. A wrong answer explains the rule that
 applies. Only first-try answers count toward the score.
