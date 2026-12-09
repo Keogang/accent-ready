@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1026">
 <title>Space Crew: K Sound Mission</title>
+<meta name="claude:search" content="A speech articulation game for practicing the K sound in short words at the start, middle, and end. Children say picture words to finish tasks on a cartoon spaceship, and a grown-up marks each try. Emergency meetings ask kids to find the sneaky crewmate whose word has no K sound. Grown-ups can customize the word lists and see accuracy by word position.">
 <style>
   :root {
     --bg: #0b1026; --panel: #161d45; --panel2: #222c63; --line: #34408a;
@@ -609,7 +610,13 @@
     renderHome(); show('home'); toast('Settings saved ✔');
   });
   $('#resetBtn').addEventListener('click', () => {
-    if (!confirm('Put back the original word lists? Your custom words will be replaced.')) return;
+    const b = $('#resetBtn');
+    if (!b.dataset.armed) {
+      b.dataset.armed = '1'; b.textContent = 'Tap again to replace your words';
+      setTimeout(() => { delete b.dataset.armed; b.textContent = '↺ Reset word lists'; }, 3000);
+      return;
+    }
+    delete b.dataset.armed; b.textContent = '↺ Reset word lists';
     for (const k of LIST_KEYS) $('#list-' + k).value = DEFAULT_LISTS[k];
     updateCounts();
   });
@@ -733,7 +740,13 @@
   $('#hearBtn').addEventListener('click', () => G && G.cur && speak(G.cur.say));
   $('#skipBtn').addEventListener('click', () => { if (!busy) completeTask(true); });
   $('#quitBtn').addEventListener('click', () => {
-    if (!confirm('Stop this mission?')) return;
+    const b = $('#quitBtn');
+    if (!b.dataset.armed) {
+      b.dataset.armed = '1'; toast('Tap ✖ again to stop the mission');
+      setTimeout(() => { delete b.dataset.armed; }, 3000);
+      return;
+    }
+    delete b.dataset.armed;
     $('#taskOverlay').classList.remove('show'); $('#meetingOverlay').classList.remove('show');
     if (G && G.results.length) finish(); else { renderHome(); show('home'); }
   });
