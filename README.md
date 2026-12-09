@@ -51,7 +51,8 @@ save step needed.
 
 `public/k-sound-crew/index.html` holds a standalone speech-practice game for
 children ages 5–10. It targets the /k/ sound at the start, middle, and end of
-short words. It needs no build step: open the file in a browser, or visit
+short words. One player or 2–10 teams take turns, and each team gets its own crewmate,
+stars, and results. It needs no build step: open the file in a browser, or visit
 `./k-sound-crew/` on the built site. Grown-ups can edit the target words and the
 "sneaky" (no-K) words in the in-game settings. The game saves settings in the
 browser's local storage.

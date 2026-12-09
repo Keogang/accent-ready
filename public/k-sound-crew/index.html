@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1026">
 <title>Space Crew: K Sound Mission</title>
-<meta name="claude:search" content="A speech articulation game for practicing the K sound in short words at the start, middle, and end. Children say picture words to finish tasks on a cartoon spaceship, and a grown-up marks each try. Emergency meetings ask kids to find the sneaky crewmate whose word has no K sound. Grown-ups can customize the word lists and see accuracy by word position.">
+<meta name="claude:search" content="A speech articulation game for practicing the K sound in short words at the start, middle, and end. One player or 2 to 10 teams take turns saying picture words to finish tasks on a cartoon spaceship, and a grown-up marks each try. Emergency meetings ask kids to find the sneaky crewmate whose word has no K sound. Grown-ups can customize the word lists and see accuracy by word position.">
 <style>
   :root {
     --bg: #0b1026; --panel: #161d45; --panel2: #222c63; --line: #34408a;
@@ -55,16 +55,23 @@
   @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
 
   /* ---------- home ---------- */
-  .hero { display: flex; justify-content: center; margin: 6px 0 10px; }
-  .hero .crew { width: 150px; height: 180px; }
-  .hero .crew .hat { font-size: 62px; top: -26px; }
-  .pick-label { text-align: center; font-weight: 800; color: var(--muted); margin: 10px 0 6px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; }
-  .swatches { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .swatch { width: 46px; height: 46px; border-radius: 50%; border: 4px solid transparent; cursor: pointer; padding: 0; }
-  .swatch.on { border-color: #fff; transform: scale(1.12); }
-  .hatbtn { width: 52px; height: 52px; border-radius: 14px; background: var(--panel2); border: 3px solid transparent;
-    font-size: 28px; cursor: pointer; padding: 0; color: var(--muted); }
-  .hatbtn.on { border-color: var(--accent); }
+  .pick-label { text-align: center; font-weight: 800; color: var(--muted); margin: 14px 0 8px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; }
+  .countrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .countbtn { min-width: 52px; height: 52px; border-radius: 14px; background: var(--panel2); color: var(--text); border: 3px solid transparent;
+    font: inherit; font-weight: 900; font-size: 20px; cursor: pointer; padding: 0 12px; }
+  .countbtn.on { border-color: var(--accent); background: #3a3210; }
+  .teamgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
+  .teamgrid.solo { grid-template-columns: minmax(0, 260px); justify-content: center; }
+  .tcard { background: var(--panel); border: 3px solid var(--tc); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .tcrew { background: none; border: 0; padding: 16px 0 0; cursor: pointer; }
+  .tcrew .crew { width: 80px; height: 96px; } .tcrew .crew .hat { font-size: 34px; top: -20px; }
+  .teamgrid.solo .tcrew .crew { width: 130px; height: 156px; } .teamgrid.solo .tcrew .crew .hat { font-size: 54px; top: -28px; }
+  .tname { width: 100%; text-align: center; font: inherit; font-weight: 800; font-size: 17px; background: #0a0f2a; color: var(--text);
+    border: 2px solid var(--line); border-radius: 10px; padding: 8px; }
+  .tname:focus { outline: 3px solid var(--accent); }
+  .tbtns { display: flex; gap: 6px; }
+  .mini-btn { background: var(--panel2); color: var(--text); border: 0; border-radius: 10px; padding: 8px 10px; font: inherit; font-weight: 700;
+    font-size: 14px; cursor: pointer; min-height: 44px; }
   .practice-line { text-align: center; color: var(--muted); margin: 16px 0 0; font-size: 16px; }
   .tip { text-align: center; color: var(--muted); font-size: 15px; margin-top: 14px; }
 
@@ -90,8 +97,23 @@
   .room.target .rn { color: var(--accent); }
   @keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(255,210,63,.7) } 50% { box-shadow: 0 0 0 8px rgba(255,210,63,0) } }
   .room .done { position: absolute; top: 6px; right: 8px; font-size: 18px; }
-  .ship .player { position: absolute; width: 64px; height: 78px; transition: left .8s cubic-bezier(.5,0,.3,1), top .8s cubic-bezier(.5,0,.3,1); z-index: 3; pointer-events: none; }
-  .ship .player .hat { font-size: 28px; top: -16px; }
+  .ship .walker { position: absolute; width: 48px; height: 58px; transform-origin: 50% 100%; z-index: 3; pointer-events: none;
+    transition: left .8s cubic-bezier(.5,0,.3,1), top .8s cubic-bezier(.5,0,.3,1), transform .3s; }
+  .ship .walker .hat { font-size: 22px; top: -14px; }
+  .ship .walker.active { transform: scale(1.4); z-index: 5; filter: drop-shadow(0 0 8px rgba(255,210,63,.85)); }
+  .scoreboard { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: -2px 0 14px; }
+  .tchip { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 2px solid var(--line); border-radius: 999px;
+    padding: 4px 12px 4px 6px; font-weight: 800; font-size: 15px; transition: transform .2s; white-space: nowrap; }
+  .tchip .dot { width: 18px; height: 18px; border-radius: 50%; background: var(--tc); }
+  .tchip.on { border-color: var(--tc); transform: scale(1.08); box-shadow: 0 0 0 3px rgba(255,255,255,.15); }
+  .turnbanner { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.6); opacity: 0; z-index: 15; background: var(--panel);
+    border: 5px solid var(--tc); border-radius: 26px; padding: 18px 28px; display: flex; align-items: center; gap: 16px;
+    font-size: clamp(24px, 5vw, 40px); font-weight: 900; line-height: 1.1; pointer-events: none; transition: all .3s; width: max-content; max-width: 92vw; }
+  .turnbanner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .turnbanner .crew { width: 70px; height: 84px; flex: none; } .turnbanner .crew .hat { font-size: 30px; top: -18px; }
+  .task-team { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; font-size: 20px; margin-bottom: 4px; }
+  .task-team .crew { width: 34px; height: 41px; } .task-team .crew .hat { font-size: 15px; top: -9px; }
+  #taskCard { border-color: var(--tc, var(--line)); border-width: 4px; }
   .game-help { text-align: center; color: var(--muted); margin-top: 14px; }
 
   /* ---------- overlays ---------- */
@@ -128,7 +150,7 @@
     display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text); font: inherit; }
   .suspect .crew { width: 70px; height: 84px; }
   .suspect .crew .hat { font-size: 26px; top: -14px; }
-  .suspect .name { font-weight: 800; color: var(--muted); font-size: 15px; }
+  .suspect .name { font-weight: 800; color: var(--muted); font-size: 14px; line-height: 1.15; }
   .bubble { background: #fff; color: #1a1d3a; border-radius: 16px; padding: 6px 8px; min-width: 90%; position: relative; }
   .bubble::after { content: ""; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
     border: 6px solid transparent; border-bottom: 6px solid #fff; border-top: 0; }
@@ -149,8 +171,17 @@
   .bar-row { display: grid; grid-template-columns: 110px 1fr 90px; gap: 10px; align-items: center; font-weight: 800; }
   .bar { background: #0a0f2a; border-radius: 10px; height: 26px; overflow: hidden; border: 2px solid var(--line); }
   .bar > div { height: 100%; background: linear-gradient(90deg, var(--k), var(--accent)); }
-  .practice-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .chip { background: var(--panel2); border-radius: 999px; padding: 6px 12px; font-weight: 700; }
+  .practice-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rcards { display: grid; gap: 14px; margin-top: 14px; }
+  .rcard { background: var(--panel2); border: 3px solid var(--tc); border-radius: 20px; padding: 14px; }
+  .rcard .bars { margin: 10px 0; }
+  .rhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 20px; font-weight: 900; }
+  .rhead .crew { width: 44px; height: 53px; } .rhead .crew .hat { font-size: 18px; top: -11px; }
+  .rhead .rstars { margin-left: auto; }
+  .rank { color: var(--muted); }
+  .muted { color: var(--muted); font-weight: 700; }
+  .practice-list .muted { align-self: center; }
+  .chip { background: #10163a; border-radius: 999px; padding: 6px 12px; font-weight: 700; }
   .bigstars { font-size: 48px; letter-spacing: 4px; text-align: center; }
   textarea.results { width: 100%; height: 160px; margin-top: 10px; border-radius: 12px; background: #0a0f2a; color: var(--text);
     border: 2px solid var(--line); padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; }
@@ -183,7 +214,8 @@
     .rooms { gap: 10px; }
     .room { min-height: 88px; }
     .room .ri { font-size: 30px; } .room .rn { font-size: 13px; }
-    .ship .player { width: 50px; height: 60px; }
+    .ship .walker { width: 36px; height: 44px; } .ship .walker .hat { font-size: 16px; top: -10px; }
+    .tcrew .crew { width: 64px; height: 77px; }
     .lineup { grid-template-columns: repeat(2, 1fr); }
     .bar-row { grid-template-columns: 80px 1fr 74px; font-size: 15px; }
   }
@@ -199,12 +231,11 @@
   <!-- HOME -->
   <section id="home" class="screen active">
     <h1>Space Crew: <span class="k">K</span> Sound Mission</h1>
-    <p class="sub">Say your <span class="title-k"><b>K</b></span> words to fix the ship. Watch out for the sneaky one!</p>
-    <div class="hero"><div id="heroCrew"></div></div>
-    <div class="pick-label">Pick your color</div>
-    <div class="swatches" id="colorPick"></div>
-    <div class="pick-label">Pick a hat</div>
-    <div class="swatches" id="hatPick"></div>
+    <p class="sub">Teams take turns saying <span class="title-k"><b>K</b></span> words to fix the ship. Watch out for the sneaky one!</p>
+    <div class="pick-label">How many teams?</div>
+    <div class="countrow" id="teamCount"></div>
+    <p class="tip" style="margin-top:8px">Tap a crewmate to change its color. Tap the name to rename the team.</p>
+    <div id="teamGrid" class="teamgrid"></div>
     <div class="row" style="margin-top:22px">
       <button class="btn big" id="startBtn">🚀 Start Mission</button>
     </div>
@@ -212,7 +243,7 @@
     <div class="row" style="margin-top:14px">
       <button class="btn ghost small" id="settingsBtn">⚙️ Grown-up settings &amp; word lists</button>
     </div>
-    <p class="tip">Grown-up tip: listen to each word and tap ✅ when the K sound is clear, or 🔄 to try again.</p>
+    <p class="tip">Grown-up tip: listen to each word and tap ✅ when the K sound is clear, or 🔄 to try again. A team can be one child or a small group.</p>
   </section>
 
   <!-- SETTINGS -->
@@ -227,7 +258,7 @@
       </fieldset>
       <fieldset>
         <legend>Mission</legend>
-        <div class="field">Words per mission
+        <div class="field">Words per team (or per player in solo)
           <select id="setLength"><option>5</option><option>8</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option></select></div>
         <div class="field">Times to say each word
           <select id="setReps"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
@@ -268,12 +299,10 @@
     <div class="hud">
       <button class="btn ghost small" id="quitBtn" aria-label="Quit mission">✖</button>
       <div class="taskbar"><div class="fill" id="taskFill"></div><div class="lbl" id="taskLbl">Tasks 0/10</div></div>
-      <div class="starcount" id="starCount">⭐ 0</div>
     </div>
-    <div class="ship" id="ship">
-      <div class="rooms" id="rooms"></div>
-      <div class="crew player" id="player"></div>
-    </div>
+    <div class="scoreboard" id="scoreboard"></div>
+    <div class="ship" id="ship"></div>
+    <div class="turnbanner" id="turnBanner"></div>
     <p class="game-help" id="gameHelp">Walking to the next task…</p>
   </section>
 
@@ -283,8 +312,7 @@
       <h1>Mission Complete! 🎉</h1>
       <div class="bigstars" id="sumStars"></div>
       <p class="sub" id="sumLine"></p>
-      <div class="bars" id="sumBars"></div>
-      <div id="sumPractice"></div>
+      <div class="rcards" id="sumTeams"></div>
       <div class="row" style="margin-top:18px">
         <button class="btn big" id="againBtn">🚀 Play again</button>
         <button class="btn ghost" id="copyBtn">📋 Copy results</button>
@@ -298,6 +326,7 @@
 <!-- TASK OVERLAY -->
 <div class="overlay" id="taskOverlay" role="dialog" aria-modal="true">
   <div class="card" id="taskCard">
+    <div class="task-team" id="taskTeam"></div>
     <div class="task-title" id="taskTitle"></div>
     <div class="pos-tag" id="posTag"></div>
     <div><span class="pic" id="taskPic"></span></div>
@@ -333,6 +362,8 @@
   const POS_TAG = { initial: 'K at the START', medial: 'K in the MIDDLE', final: 'K at the END' };
 
   const COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#ec4899', '#f97316', '#facc15', '#a855f7', '#06b6d4', '#e5e7eb', '#a16207'];
+  const COLOR_NAMES = ['Red', 'Blue', 'Green', 'Pink', 'Orange', 'Yellow', 'Purple', 'Cyan', 'White', 'Brown'];
+  const colorName = (c) => COLOR_NAMES[COLORS.indexOf(c)] || 'Crew';
   const HATS = ['', '🎩', '👑', '🧢', '🎀', '🎓', '🌸', '⛑️', '🍒'];
   const NAMES = ['Kip', 'Koko', 'Kai', 'Cody', 'Kit', 'Kora', 'Mack', 'Nikki', 'Rocky', 'Becky', 'Jake', 'Luka'];
   const ROOMS = [
@@ -361,7 +392,8 @@
     positions: { initial: true, medial: true, final: true },
     length: 10, reps: 1, meetingEvery: 3,
     showWord: true, speak: true, autoSpeak: false, sfx: true,
-    color: COLORS[0], hat: '',
+    teamCount: 2,
+    teams: COLORS.map((c, i) => ({ color: c, hat: '', name: COLOR_NAMES[i] + ' Team' })),
     lists: { ...DEFAULT_LISTS },
   });
 
@@ -370,7 +402,19 @@
     try {
       const s = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (s && typeof s === 'object') {
-        return { ...d, ...s, positions: { ...d.positions, ...(s.positions || {}) }, lists: { ...d.lists, ...(s.lists || {}) } };
+        const out = { ...d, ...s, positions: { ...d.positions, ...(s.positions || {}) }, lists: { ...d.lists, ...(s.lists || {}) } };
+        if (!Array.isArray(s.teams) || s.teams.length !== COLORS.length) {
+          out.teams = d.teams;
+          if (s.color && COLORS.includes(s.color)) { // carry over the solo crewmate from the first version
+            const j = COLORS.indexOf(s.color);
+            [out.teams[0], out.teams[j]] = [out.teams[j], out.teams[0]];
+            out.teams[0].hat = s.hat || '';
+          }
+        }
+        for (const t of out.teams) if (/^(Red|Blue|Green|Pink|Orange|Yellow|Purple|Cyan|White|Brown) Team$/.test(t.name)) t.name = COLOR_NAMES[COLORS.indexOf(t.color)] + ' Team';
+        out.teamCount = Math.min(10, Math.max(1, +out.teamCount || 2));
+        delete out.color; delete out.hat;
+        return out;
       }
     } catch (e) { /* ignore */ }
     return d;
@@ -548,25 +592,63 @@
     }
   })();
 
-  // ---------- home ----------
+  // ---------- home / teams ----------
+  const activeTeams = () => settings.teams.slice(0, settings.teamCount);
+  const defaultName = (c) => colorName(c) + ' Team';
+  function fixTeamColors() {
+    const used = new Set();
+    for (const t of activeTeams()) {
+      if (used.has(t.color)) {
+        const wasDefault = t.name.trim() === defaultName(t.color) || !t.name.trim();
+        t.color = COLORS.find((c) => !used.has(c));
+        if (wasDefault) t.name = defaultName(t.color);
+      }
+      used.add(t.color);
+    }
+  }
   function renderHome() {
-    $('#heroCrew').innerHTML = crewHTML(settings.color, settings.hat, 'bob');
-    $('#colorPick').innerHTML = COLORS.map((c) =>
-      `<button class="swatch ${c === settings.color ? 'on' : ''}" style="background:${c}" data-color="${c}" aria-label="color"></button>`).join('');
-    $('#hatPick').innerHTML = HATS.map((h) =>
-      `<button class="hatbtn ${h === settings.hat ? 'on' : ''}" data-hat="${h}" aria-label="hat">${h || '∅'}</button>`).join('');
+    const n = settings.teamCount;
+    $('#teamCount').innerHTML = Array.from({ length: 10 }, (_, i) => i + 1).map((k) =>
+      `<button class="countbtn ${k === n ? 'on' : ''}" data-count="${k}">${k === 1 ? 'Solo' : k}</button>`).join('');
+    const grid = $('#teamGrid');
+    grid.className = 'teamgrid' + (n === 1 ? ' solo' : '');
+    grid.innerHTML = activeTeams().map((t, i) => `
+      <div class="tcard" style="--tc:${t.color}">
+        <button class="tcrew" data-recolor="${i}" aria-label="Change color">${crewHTML(t.color, t.hat, 'bob')}</button>
+        <input class="tname" data-name="${i}" value="${esc(t.name)}" maxlength="18" aria-label="Team name">
+        <div class="tbtns">
+          <button class="mini-btn" data-recolor="${i}">🎨 Color</button>
+          <button class="mini-btn" data-rehat="${i}">${t.hat || '🎩'} Hat</button>
+        </div>
+      </div>`).join('');
     const on = POSITIONS.filter((p) => settings.positions[p]).map((p) => POS_NAME[p].toLowerCase());
     $('#practiceLine').textContent = on.length
-      ? `Practicing K at the ${on.join(', ')} of words · ${settings.length} words`
+      ? `K at the ${on.join(', ')} of words · ${n > 1 ? `${settings.length} words per team (${settings.length * n} turns)` : `${settings.length} words`}`
       : 'Pick at least one word position in Grown-up settings.';
   }
-  $('#colorPick').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-color]'); if (!b) return;
-    settings.color = b.dataset.color; saveSettings(); renderHome(); sfx.rep();
+  $('#teamCount').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-count]'); if (!b) return;
+    settings.teamCount = +b.dataset.count; fixTeamColors(); saveSettings(); renderHome(); sfx.rep();
   });
-  $('#hatPick').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-hat]'); if (!b) return;
-    settings.hat = b.dataset.hat; saveSettings(); renderHome(); sfx.rep();
+  $('#teamGrid').addEventListener('click', (e) => {
+    const rc = e.target.closest('[data-recolor]'), rh = e.target.closest('[data-rehat]');
+    if (rc) {
+      const t = settings.teams[+rc.dataset.recolor];
+      const taken = new Set(activeTeams().filter((x) => x !== t).map((x) => x.color));
+      let ci = COLORS.indexOf(t.color);
+      do { ci = (ci + 1) % COLORS.length; } while (taken.has(COLORS[ci]));
+      const wasDefault = t.name.trim() === defaultName(t.color) || !t.name.trim();
+      t.color = COLORS[ci];
+      if (wasDefault) t.name = defaultName(t.color);
+    } else if (rh) {
+      const t = settings.teams[+rh.dataset.rehat];
+      t.hat = HATS[(HATS.indexOf(t.hat) + 1) % HATS.length];
+    } else return;
+    saveSettings(); renderHome(); sfx.rep();
+  });
+  $('#teamGrid').addEventListener('input', (e) => {
+    const inp = e.target.closest('[data-name]'); if (!inp) return;
+    settings.teams[+inp.dataset.name].name = inp.value; saveSettings();
   });
   $('#startBtn').addEventListener('click', startGame);
   $('#settingsBtn').addEventListener('click', () => { renderSettings(); show('settings'); });
@@ -639,52 +721,94 @@
     return deck;
   }
 
+  const crewInner = (t) => crewSVG(t.color) + (t.hat ? `<span class="hat">${t.hat}</span>` : '');
+
   function startGame() {
-    const deck = buildDeck();
-    if (!deck.length) { toast('Add some words in Grown-up settings first.'); return; }
-    G = { deck, i: 0, rep: 0, stars: 0, lastRoom: -1, results: [], meet: { right: 0, total: 0 }, roomDone: new Set() };
-    $('#rooms').innerHTML = ROOMS.map((r, i) =>
-      `<div class="room" data-room="${i}"><div class="ri">${r.icon}</div><div class="rn">${r.name}</div></div>`).join('');
-    $('#player').innerHTML = crewSVG(settings.color) + (settings.hat ? `<span class="hat">${settings.hat}</span>` : '');
+    fixTeamColors();
+    const teams = activeTeams().map((t, i) => ({
+      color: t.color, hat: t.hat, name: t.name.trim() || defaultName(t.color),
+      stars: 0, room: i % ROOMS.length, meetRight: 0, meetTotal: 0, deck: buildDeck(),
+    }));
+    if (!teams[0].deck.length) { toast('Add some words in Grown-up settings first.'); return; }
+    G = { n: teams.length, teams, turn: 0, total: teams.length * settings.length, active: 0, results: [], meeting: null };
+    $('#ship').innerHTML = `<div class="rooms">${ROOMS.map((r, i) =>
+      `<div class="room" data-room="${i}"><div class="ri">${r.icon}</div><div class="rn">${r.name}</div></div>`).join('')}</div>` +
+      teams.map((t, i) => `<div class="crew walker" id="cw${i}">${crewInner(t)}</div>`).join('');
     show('game');
     updateHud();
-    placePlayer(0, false);
+    layout(false);
     setTimeout(nextTask, 400);
   }
 
   function updateHud() {
-    const n = G.deck.length;
-    $('#taskFill').style.width = (G.i / n) * 100 + '%';
-    $('#taskLbl').textContent = `Tasks ${G.i}/${n}`;
-    $('#starCount').textContent = '⭐ ' + G.stars;
+    $('#taskFill').style.width = (G.turn / G.total) * 100 + '%';
+    $('#taskLbl').textContent = `Tasks ${G.turn}/${G.total}`;
+    $('#scoreboard').innerHTML = G.teams.map((t, i) =>
+      `<div class="tchip ${i === G.active ? 'on' : ''}" style="--tc:${t.color}" title="${esc(t.name)}"><span class="dot"></span>${G.n > 1 && (G.n <= 4 || i === G.active) ? esc(t.name) + ' ' : ''}⭐ ${t.stars}</div>`).join('');
   }
 
-  function placePlayer(roomIdx, animate = true) {
-    const room = document.querySelector(`[data-room="${roomIdx}"]`);
-    const p = $('#player');
-    if (!room) return;
-    if (!animate) p.style.transition = 'none';
-    p.style.left = room.offsetLeft + room.offsetWidth / 2 - p.offsetWidth / 2 + 'px';
-    p.style.top = room.offsetTop + room.offsetHeight - p.offsetHeight + 6 + 'px';
-    if (!animate) { void p.offsetWidth; p.style.transition = ''; }
+  // Place every team's crewmate in its room; crewmates sharing a room stand side by side.
+  function layout(animate = true) {
+    const byRoom = {};
+    G.teams.forEach((t, i) => { (byRoom[t.room] = byRoom[t.room] || []).push(i); });
+    for (const [r, list] of Object.entries(byRoom)) {
+      const room = document.querySelector(`[data-room="${r}"]`);
+      if (!room) continue;
+      list.sort((a, b) => (a === G.active) - (b === G.active));
+      const m = list.length;
+      list.forEach((ti, k) => {
+        const el = $('#cw' + ti);
+        const w = el.offsetWidth, h = el.offsetHeight;
+        const spread = m > 1 ? Math.min(w * 0.7, (room.offsetWidth - w) / (m - 1)) : 0;
+        if (!animate) el.style.transition = 'none';
+        el.classList.toggle('active', ti === G.active);
+        el.style.left = room.offsetLeft + room.offsetWidth / 2 - w / 2 + (k - (m - 1) / 2) * spread + 'px';
+        el.style.top = room.offsetTop + room.offsetHeight - h + 4 + 'px';
+        if (!animate) { void el.offsetWidth; el.style.transition = ''; }
+      });
+    }
   }
+
+  async function showTurnBanner(t) {
+    const b = $('#turnBanner');
+    b.style.setProperty('--tc', t.color);
+    b.innerHTML = `<div class="crew">${crewInner(t)}</div><div>${esc(t.name)},<br>your turn!</div>`;
+    b.classList.add('show'); sfx.rep();
+    await sleep(1400);
+    b.classList.remove('show');
+    await sleep(250);
+  }
+
+  // A game that ended (quit or finished) or was replaced stops its pending steps.
+  const stale = (g) => G !== g || g.over;
 
   async function nextTask() {
-    if (G.i >= G.deck.length) { finish(); return; }
-    let r; do { r = Math.floor(Math.random() * ROOMS.length); } while (r === G.lastRoom);
-    G.lastRoom = r;
+    const g = G;
+    if (!g || g.over) return;
+    if (G.turn >= G.total) { finish(); return; }
+    G.active = G.turn % G.n;
+    const t = G.teams[G.active];
+    updateHud(); layout(false);
+    if (G.n > 1) { $('#gameHelp').textContent = `${t.name}'s turn!`; await showTurnBanner(t); if (stale(g)) return; }
+    let r; do { r = Math.floor(Math.random() * ROOMS.length); } while (r === t.room);
+    t.room = r;
     document.querySelectorAll('.room').forEach((el) => el.classList.toggle('target', +el.dataset.room === r));
-    $('#gameHelp').textContent = `Go to the ${ROOMS[r].name}!`;
+    $('#gameHelp').textContent = `${G.n > 1 ? t.name + ': g' : 'G'}o to the ${ROOMS[r].name}!`;
     sfx.walk();
-    placePlayer(r);
+    layout();
     await sleep(950);
+    if (stale(g)) return;
     openTask();
   }
 
   function openTask() {
-    const w = G.deck[G.i], room = ROOMS[G.lastRoom];
+    const t = G.teams[G.active];
+    const w = t.deck[Math.floor(G.turn / G.n)], room = ROOMS[t.room];
     G.rep = 0;
-    G.cur = { say: w.say, pos: w.pos, correct: 0, tries: 0, skipped: false };
+    G.cur = { say: w.say, pos: w.pos, correct: 0, tries: 0, skipped: false, team: G.active };
+    $('#taskCard').style.setProperty('--tc', G.n > 1 ? t.color : 'var(--line)');
+    $('#taskTeam').innerHTML = G.n > 1 ? `<span class="crew">${crewInner(t)}</span>${esc(t.name)}` : '';
+    $('#taskTeam').style.display = G.n > 1 ? '' : 'none';
     $('#taskTitle').textContent = `${room.icon} ${room.task}`;
     $('#posTag').textContent = POS_TAG[w.pos];
     $('#taskPic').outerHTML = picHTML(w).replace('<span class="', '<span id="taskPic" class="');
@@ -720,18 +844,21 @@
     const card = $('#taskCard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
   }
   async function completeTask(skipped = false) {
+    const g = G;
     busy = true;
     if (skipped) G.cur.skipped = true;
     G.results.push(G.cur);
-    if (!skipped) { G.stars++; sfx.good(); setFeedback(pick(PRAISE) + ' ⭐', 'good'); confetti(30); }
+    if (!skipped) { G.teams[G.active].stars++; sfx.good(); setFeedback(pick(PRAISE) + ' ⭐', 'good'); confetti(30); }
     await sleep(skipped ? 150 : 1100);
+    if (stale(g)) return;
     $('#taskOverlay').classList.remove('show');
-    const room = document.querySelector(`[data-room="${G.lastRoom}"]`);
+    const room = document.querySelector(`[data-room="${G.teams[G.active].room}"]`);
     if (room && !room.querySelector('.done')) room.insertAdjacentHTML('beforeend', '<span class="done">✅</span>');
-    G.i++;
+    G.turn++;
     updateHud();
     await sleep(350);
-    if (settings.meetingEvery > 0 && G.i % settings.meetingEvery === 0 && G.i < G.deck.length && startMeeting()) return;
+    if (stale(g)) return;
+    if (settings.meetingEvery > 0 && G.turn % settings.meetingEvery === 0 && G.turn < G.total && startMeeting()) return;
     nextTask();
   }
 
@@ -748,7 +875,7 @@
     }
     delete b.dataset.armed;
     $('#taskOverlay').classList.remove('show'); $('#meetingOverlay').classList.remove('show');
-    if (G && G.results.length) finish(); else { renderHome(); show('home'); }
+    if (G && G.results.length) finish(); else { G = null; renderHome(); show('home'); }
   });
   document.addEventListener('keydown', (e) => {
     if (!$('#taskOverlay').classList.contains('show')) return;
@@ -757,39 +884,44 @@
     else if (k === 'n') markTry();
     else if (k === 'h' && G && G.cur) speak(G.cur.say);
   });
-  window.addEventListener('resize', () => { if (G && $('#game').classList.contains('active') && G.lastRoom >= 0) placePlayer(G.lastRoom, false); });
+  window.addEventListener('resize', () => { if (G && $('#game').classList.contains('active')) layout(false); });
 
   // ---------- emergency meeting ----------
+  // The team that just finished calls the meeting and votes. Suspects are the teams' own crewmates
+  // (plus extra crew when there are fewer than 4 teams); one secretly holds a word with no K sound.
   function startMeeting() {
     const seen = new Set();
     const kPool = shuffle(POSITIONS.filter((p) => settings.positions[p]).flatMap((p) => parseList(settings.lists[p], p)))
       .filter((w) => { const k = w.say.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
     const dPool = parseList(settings.lists.distractors, null);
     if (kPool.length < 3 || !dPool.length) return false;
-    const colors = shuffle(COLORS.filter((c) => c !== settings.color));
-    const names = shuffle(NAMES);
-    const hats = shuffle(HATS);
-    const people = shuffle([
-      ...kPool.slice(0, 3).map((w) => ({ w, imp: false })),
-      { w: pick(dPool), imp: true },
-    ]).map((p, i) => ({ ...p, color: colors[i], name: names[i], hat: hats[i] }));
-    G.meeting = { people, firstTry: true, solved: false };
-    const card = $('#meetingCard');
-    card.innerHTML = `<div class="alarm">🚨 EMERGENCY MEETING! 🚨</div>`;
+    const crew = shuffle(G.teams).slice(0, 4).map((t) => ({ color: t.color, hat: t.hat, name: t.name }));
+    const spare = shuffle(COLORS.filter((c) => !G.teams.some((t) => t.color === c)));
+    const names = shuffle(NAMES), hats = shuffle(HATS);
+    while (crew.length < 4) crew.push({ color: spare[crew.length] || pick(COLORS), hat: hats[crew.length], name: names[crew.length] });
+    const words = shuffle([...kPool.slice(0, 3).map((w) => ({ w, imp: false })), { w: pick(dPool), imp: true }]);
+    const people = crew.map((c, i) => ({ ...c, ...words[i] }));
+    G.meeting = { people, firstTry: true, solved: false, caller: G.active, game: G };
+    const caller = G.teams[G.active];
+    $('#meetingCard').innerHTML = `<div class="alarm">🚨 EMERGENCY MEETING! 🚨</div>
+      ${G.n > 1 ? `<p class="meet-q">${esc(caller.name)} called the meeting!</p>` : ''}`;
     $('#meetingOverlay').classList.add('show');
     sfx.alarm();
-    setTimeout(renderMeeting, 1700);
+    const g = G;
+    setTimeout(() => { if (!stale(g) && g.meeting) renderMeeting(); }, 1900);
     return true;
   }
 
   function renderMeeting() {
     const m = G.meeting;
+    const caller = G.teams[m.caller];
     $('#meetingCard').innerHTML = `
       <h2>🚨 Someone is sneaky!</h2>
-      <p class="meet-q">Say each crewmate's word. Who does <u>NOT</u> have the <span class="k">K</span> sound?</p>
+      <p class="meet-q">${G.n > 1 ? `<span style="color:${caller.color}">${esc(caller.name)}</span>, say` : 'Say'} each crewmate's word.
+        Who does <u>NOT</u> have the <span class="k">K</span> sound?</p>
       <div class="lineup">${m.people.map((p, i) => `
         <div class="suspect" data-i="${i}">
-          ${crewHTML(p.color, p.hat, '', { sneaky: false })}
+          ${crewHTML(p.color, p.hat)}
           <div class="name">${esc(p.name)}</div>
           <div class="bubble">
             <div class="bp">${p.w.pic ? esc(p.w.pic) : esc(p.w.say[0].toUpperCase())}</div>
@@ -811,17 +943,19 @@
     const i = +v.dataset.vote, p = m.people[i];
     const el = document.querySelector(`.suspect[data-i="${i}"]`);
     const fb = $('#meetFeedback');
+    const caller = G.teams[m.caller];
     if (p.imp) {
       m.solved = true;
-      G.meet.total++;
-      if (m.firstTry) { G.meet.right++; G.stars++; updateHud(); }
+      caller.meetTotal++;
+      if (m.firstTry) { caller.meetRight++; caller.stars++; updateHud(); }
       el.querySelector('.crew').outerHTML = crewHTML(p.color, p.hat, '', { sneaky: true });
       sfx.win(); confetti(70);
       fb.className = 'feedback good';
-      fb.textContent = `You found the sneaky one! "${p.w.say}" has no K sound.`;
+      fb.textContent = `You found the sneaky one! "${p.w.say}" has no K sound.${m.firstTry && G.n > 1 ? ` +1 ⭐ for ${caller.name}!` : ''}`;
       await sleep(900);
       el.classList.add('ejected');
       await sleep(1200);
+      if (G !== m.game || G.over) return;
       $('#meetNext').innerHTML = `<button class="btn big" id="backToWork">🔧 Back to work!</button>`;
       $('#backToWork').addEventListener('click', () => {
         $('#meetingOverlay').classList.remove('show'); G.meeting = null; nextTask();
@@ -840,39 +974,63 @@
   // ---------- summary ----------
   function finish() {
     G.meeting = null;
+    G.over = true;
+    $('#turnBanner').classList.remove('show');
     sfx.win(); confetti(120);
-    const by = {};
-    for (const p of POSITIONS) by[p] = { correct: 0, tries: 0 };
-    for (const r of G.results) { by[r.pos].correct += r.correct; by[r.pos].tries += r.tries; }
-    const totalC = G.results.reduce((a, r) => a + r.correct, 0);
-    const totalT = G.results.reduce((a, r) => a + r.tries, 0);
     const pct = (c, t) => (t ? Math.round((c / t) * 100) : 0);
-    const starN = Math.max(1, Math.min(5, Math.round((pct(totalC, totalT) / 100) * 5)));
-    $('#sumStars').textContent = '⭐'.repeat(starN);
-    $('#sumLine').textContent = `You earned ${G.stars} star${G.stars === 1 ? '' : 's'} and finished ${G.results.filter((r) => !r.skipped).length} tasks!`;
-    $('#sumBars').innerHTML = POSITIONS.filter((p) => by[p].tries).map((p) => `
-      <div class="bar-row"><div>${POS_NAME[p]}</div><div class="bar"><div style="width:${pct(by[p].correct, by[p].tries)}%"></div></div>
-      <div>${by[p].correct}/${by[p].tries} · ${pct(by[p].correct, by[p].tries)}%</div></div>`).join('') +
-      (G.meet.total ? `<div class="bar-row"><div>🚨 Listening</div><div class="bar"><div style="width:${pct(G.meet.right, G.meet.total)}%"></div></div>
-      <div>${G.meet.right}/${G.meet.total} · ${pct(G.meet.right, G.meet.total)}%</div></div>` : '');
-    const practice = G.results.filter((r) => r.tries > r.correct || r.skipped);
-    $('#sumPractice').innerHTML = practice.length
-      ? `<p class="sub" style="margin-bottom:8px">Words to keep practicing:</p><div class="practice-list">${practice.map((r) =>
-          `<span class="chip">${esc(r.say)} <small>(${POS_NAME[r.pos].toLowerCase()}${r.skipped ? ', skipped' : ''})</small></span>`).join('')}</div>`
-      : '<p class="sub">Every word was clear on the first try. Amazing! 🌟</p>';
+    const stats = G.teams.map((t, ti) => {
+      const res = G.results.filter((r) => r.team === ti);
+      const by = {};
+      for (const p of POSITIONS) by[p] = { correct: 0, tries: 0 };
+      for (const r of res) { by[r.pos].correct += r.correct; by[r.pos].tries += r.tries; }
+      const c = res.reduce((a, r) => a + r.correct, 0), tr = res.reduce((a, r) => a + r.tries, 0);
+      return { t, ti, res, by, c, tr };
+    });
+    const best = Math.max(...G.teams.map((t) => t.stars));
+    const winners = G.teams.filter((t) => t.stars === best);
+    const ranked = G.n > 1 ? stats.slice().sort((a, b) => b.t.stars - a.t.stars || pct(b.c, b.tr) - pct(a.c, a.tr)) : stats;
+
+    if (G.n === 1) {
+      const s = stats[0];
+      $('#sumStars').textContent = '⭐'.repeat(Math.max(1, Math.min(5, Math.round((pct(s.c, s.tr) / 100) * 5))));
+      $('#sumLine').textContent = `You earned ${s.t.stars} star${s.t.stars === 1 ? '' : 's'} and finished ${s.res.filter((r) => !r.skipped).length} tasks!`;
+    } else {
+      $('#sumStars').textContent = '';
+      $('#sumLine').textContent = best > 0
+        ? `The whole crew fixed the ship! Most stars: ${winners.map((t) => t.name).join(' & ')} 👑`
+        : 'The whole crew fixed the ship!';
+    }
+    const bar = (label, c, t) => `<div class="bar-row"><div>${label}</div><div class="bar"><div style="width:${pct(c, t)}%"></div></div><div>${c}/${t} · ${pct(c, t)}%</div></div>`;
+    $('#sumTeams').innerHTML = ranked.map((s, rank) => {
+      const practice = s.res.filter((r) => r.tries > r.correct || r.skipped);
+      const crown = G.n > 1 && s.t.stars === best && best > 0 ? ' 👑' : '';
+      return `<div class="rcard" style="--tc:${s.t.color}">
+        <div class="rhead">${G.n > 1 ? `<span class="rank">#${rank + 1}</span>` : ''}<div class="crew">${crewInner(s.t)}</div>
+          <span>${esc(s.t.name)}${crown}</span><span class="rstars">⭐ ${s.t.stars}</span></div>
+        ${s.res.length ? `<div class="bars">${POSITIONS.filter((p) => s.by[p].tries).map((p) => bar(POS_NAME[p], s.by[p].correct, s.by[p].tries)).join('')}
+          ${s.t.meetTotal ? bar('🚨 Listening', s.t.meetRight, s.t.meetTotal) : ''}</div>
+          ${practice.length
+            ? `<div class="practice-list"><span class="muted">Keep practicing:</span>${practice.map((r) =>
+                `<span class="chip">${esc(r.say)} <small>(${POS_NAME[r.pos].toLowerCase()}${r.skipped ? ', skipped' : ''})</small></span>`).join('')}</div>`
+            : '<p class="muted">Every word was clear on the first try. 🌟</p>'}`
+        : '<p class="muted">No turns yet.</p>'}
+      </div>`;
+    }).join('');
 
     const date = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    const lines = [`K Sound Mission: ${date}`, `Overall: ${totalC}/${totalT} correct productions (${pct(totalC, totalT)}%)`];
-    for (const p of POSITIONS) if (by[p].tries) lines.push(`${POS_NAME[p]}: ${by[p].correct}/${by[p].tries} (${pct(by[p].correct, by[p].tries)}%)`);
-    if (G.meet.total) lines.push(`Sound discrimination (found the no-K word on first try): ${G.meet.right}/${G.meet.total}`);
-    lines.push('', 'Word-by-word (correct/attempts):');
-    for (const r of G.results) lines.push(`- ${r.say} (${POS_NAME[r.pos].toLowerCase()}): ${r.correct}/${r.tries}${r.skipped ? ' [skipped]' : ''}`);
+    const lines = [`K Sound Mission: ${date}${G.n > 1 ? ` (${G.n} teams)` : ''}`];
+    for (const s of stats) {
+      lines.push('', `${G.n > 1 ? s.t.name + ': ' : ''}${s.c}/${s.tr} correct productions (${pct(s.c, s.tr)}%), ${s.t.stars} stars`);
+      for (const p of POSITIONS) if (s.by[p].tries) lines.push(`  ${POS_NAME[p]}: ${s.by[p].correct}/${s.by[p].tries} (${pct(s.by[p].correct, s.by[p].tries)}%)`);
+      if (s.t.meetTotal) lines.push(`  Sound discrimination (found the no-K word on first try): ${s.t.meetRight}/${s.t.meetTotal}`);
+      for (const r of s.res) lines.push(`  - ${r.say} (${POS_NAME[r.pos].toLowerCase()}): ${r.correct}/${r.tries}${r.skipped ? ' [skipped]' : ''}`);
+    }
     $('#resultsText').value = lines.join('\n');
     $('#resultsText').style.display = 'none';
     show('summary');
   }
   $('#againBtn').addEventListener('click', startGame);
-  $('#homeBtn').addEventListener('click', () => { renderHome(); show('home'); });
+  $('#homeBtn').addEventListener('click', () => { G = null; renderHome(); show('home'); });
   $('#copyBtn').addEventListener('click', async () => {
     const ta = $('#resultsText');
     try { await navigator.clipboard.writeText(ta.value); toast('Results copied 📋'); }
