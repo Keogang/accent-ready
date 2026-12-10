@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>¡Pide! – Learn to ask in Spanish</title>
+<meta name="claude:search" content="A colorful learning game for young children to practice making requests in Spanish, from one word like Agua to four words like Quiero ir al parque. Children tap word tiles in order or say the request aloud while the app speaks it. Each success earns a star and a reward animation of race cars, slingshot marbles, balls rolling down a hill, or a marble run.">
 <style>
   :root {
     --bg: #fff8e7; --ink: #2d2a4a; --red: #ff6b6b; --yellow: #ffd93d;
@@ -674,7 +675,9 @@ $("#pic").onclick = () => say(card.es);
 $("#listen").onclick = () => say(card.es);
 $("#slow").onclick = () => say(card.es, { rate: 0.55 });
 $("#mic").onclick = listen;
-$("#mic").hidden = !SR;
+// Embedded frames (e.g. hosted previews) usually block the microphone.
+let framed = true; try { framed = window.self !== window.top; } catch {}
+$("#mic").hidden = !SR || framed;
 $("#said").onclick = complete;
 $("#skip").onclick = () => { idx++; loadCard(); };
 $("#next").onclick = nextCard;
