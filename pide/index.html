@@ -48,11 +48,31 @@
   .round { width: 52px; height: 52px; border-radius: 50%; background: #fff; font-size: 24px; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
   .stars { background: #fff; border-radius: 999px; padding: 8px 16px; font-weight: 900; font-size: 22px; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
   .stars.bump { animation: bump .5s; }
-  .lvl-tag { font-weight: 800; opacity: .7; }
+  .lvl-tag { font-weight: 800; opacity: .7; text-align: center; line-height: 1.2; }
+
+  /* Type picker */
+  .pick-title { text-align: center; margin: 18px 0 14px; font-size: 30px; font-weight: 900; }
+  .pick-title small { display: block; font-size: 16px; font-weight: 600; opacity: .6; margin-top: 2px; }
+  .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .type {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px 16px; border-radius: 22px;
+    background: var(--card); text-align: left; border-top: 8px solid var(--c);
+    box-shadow: 0 6px 0 rgba(0,0,0,.08), 0 10px 24px rgba(0,0,0,.06); transition: transform .1s;
+  }
+  .type:active { transform: translateY(3px); }
+  .type .ic { font-size: 38px; line-height: 1.1; }
+  .type b { font-size: 21px; line-height: 1.15; color: var(--c); filter: brightness(.8); }
+  .type i { font-style: normal; font-weight: 700; opacity: .65; font-size: 15px; }
+  .type span.ex { margin-top: 6px; font-size: 15px; font-weight: 700; background: #f4f1ff; border-radius: 10px; padding: 3px 9px; }
 
   /* Card */
   .card { margin-top: 14px; background: var(--card); border-radius: 28px; padding: 18px 16px 22px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.07), 0 14px 30px rgba(0,0,0,.06); }
-  .pic { font-size: clamp(90px, 28vw, 150px); line-height: 1.1; background: none; display: inline-block; animation: float 3s ease-in-out infinite; }
+  .pic { position: relative; font-size: clamp(90px, 28vw, 150px); line-height: 1.1; background: none; display: inline-block; animation: float 3s ease-in-out infinite; }
+  .pic.neg::after { /* red "no" sign over the picture for refusals */
+    content: ""; position: absolute; inset: 4% 2%; border: .07em solid #e5383b; border-radius: 50%;
+    background: linear-gradient(45deg, transparent calc(50% - .035em), #e5383b calc(50% - .035em), #e5383b calc(50% + .035em), transparent calc(50% + .035em));
+    opacity: .85;
+  }
   .slots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0 2px; }
   .slot {
     font-size: clamp(28px, 8vw, 42px); font-weight: 900; padding: 4px 12px; border-radius: 14px;
@@ -122,7 +142,7 @@
     <button class="level" data-level="2"><span class="num" style="background:var(--blue)">2</span><span><b>2 palabras</b><i>“Más agua”</i></span></button>
     <button class="level" data-level="3"><span class="num" style="background:var(--green)">3</span><span><b>3 palabras</b><i>“Quiero más agua”</i></span></button>
     <button class="level" data-level="4"><span class="num" style="background:var(--purple)">4</span><span><b>4 palabras</b><i>“Quiero ir al parque”</i></span></button>
-    <button class="level" data-level="mix"><span class="num" style="background:#f59e0b">🎲</span><span><b>¡Mezcla!</b><i>All levels mixed</i></span></button>
+    <button class="level" data-level="mix"><span class="num" style="background:#f59e0b">🎲</span><span><b>¡Mezcla!</b><i>All levels and types mixed</i></span></button>
   </div>
   <div class="opts">
     <label><input type="checkbox" id="opt-en"> Show English</label>
@@ -131,10 +151,21 @@
   <p class="note" id="voice-note"></p>
 </section>
 
+<!-- TYPE PICKER -->
+<section id="types" class="screen" hidden>
+  <div class="bar">
+    <button class="round" id="types-back" aria-label="Back">⬅️</button>
+    <span class="lvl-tag" id="types-tag"></span>
+    <span style="width:52px"></span>
+  </div>
+  <h2 class="pick-title">¿Qué quieres pedir?<small>What kind of request?</small></h2>
+  <div class="types" id="type-list"></div>
+</section>
+
 <!-- PLAY -->
 <section id="play" class="screen" hidden>
   <div class="bar">
-    <button class="round" id="home-btn" aria-label="Home">🏠</button>
+    <button class="round" id="home-btn" aria-label="Back">⬅️</button>
     <span class="lvl-tag" id="lvl-tag"></span>
     <span class="stars" id="stars">⭐ 0</span>
   </div>
@@ -164,53 +195,88 @@
 </div>
 
 <script>
-/* ---------------- Data ---------------- */
+/* ---------------- Data ----------------
+   LEVELS[number of words] = list of request types. Each type groups requests
+   by their purpose or carrier word (Quiero…, Dame…, No quiero…).
+   Item: [Spanish, English, picture, neg] — neg = true draws a red "no" sign. */
+const T = (key, es, en, icon, rows) => ({ key, es, en, icon, items: rows.map(([es, en, pic, neg]) => ({ es, en, pic, neg })) });
 const LEVELS = {
   1: [
-    { es: "Agua", en: "Water", pic: "💧" },
-    { es: "Más", en: "More", pic: "🙌" },
-    { es: "Ayuda", en: "Help", pic: "🤝" },
-    { es: "Galleta", en: "Cookie", pic: "🍪" },
-    { es: "Pelota", en: "Ball", pic: "⚽" },
-    { es: "Abre", en: "Open", pic: "📦" },
-    { es: "Burbujas", en: "Bubbles", pic: "🫧" },
-    { es: "Abrazo", en: "Hug", pic: "🤗" },
-    { es: "Leche", en: "Milk", pic: "🥛" },
-    { es: "Carro", en: "Car", pic: "🚗" },
+    T("cosas", "Cosas", "Things", "🧸", [
+      ["Agua", "Water", "💧"], ["Leche", "Milk", "🥛"], ["Galleta", "Cookie", "🍪"], ["Pelota", "Ball", "⚽"],
+      ["Carro", "Car", "🚗"], ["Burbujas", "Bubbles", "🫧"], ["Manzana", "Apple", "🍎"], ["Bloques", "Blocks", "🧱"]]),
+    T("clave", "Palabras clave", "Power words", "⚡", [
+      ["Más", "More", "🙌"], ["Ayuda", "Help", "🤝"], ["Abre", "Open", "📦"], ["Ven", "Come", "👋"],
+      ["Mira", "Look", "👀"], ["Otra", "Another one", "🔁"], ["Alto", "Stop", "✋"], ["No", "No", "🙅"]]),
+    T("carino", "Cariño", "Love and play", "💛", [
+      ["Abrazo", "Hug", "🤗"], ["Beso", "Kiss", "😘"], ["Cosquillas", "Tickles", "🤭"], ["Arriba", "Up (pick me up)", "🙆"],
+      ["Mamá", "Mom", "👩"], ["Papá", "Dad", "👨"]]),
   ],
   2: [
-    { es: "Más agua", en: "More water", pic: "💧" },
-    { es: "Quiero galleta", en: "I want cookie", pic: "🍪" },
-    { es: "Más burbujas", en: "More bubbles", pic: "🫧" },
-    { es: "Abre esto", en: "Open this", pic: "📦" },
-    { es: "Mi turno", en: "My turn", pic: "🙋" },
-    { es: "Quiero jugar", en: "I want to play", pic: "🧸" },
-    { es: "Dame leche", en: "Give me milk", pic: "🥛" },
-    { es: "Más música", en: "More music", pic: "🎵" },
-    { es: "Quiero carro", en: "I want car", pic: "🚗" },
+    T("quiero", "Quiero ___", "I want ___", "🙋", [
+      ["Quiero agua", "I want water", "💧"], ["Quiero galleta", "I want cookie", "🍪"], ["Quiero pelota", "I want ball", "⚽"],
+      ["Quiero leche", "I want milk", "🥛"], ["Quiero carro", "I want car", "🚗"], ["Quiero jugar", "I want to play", "🧸"],
+      ["Quiero comer", "I want to eat", "🍽️"], ["Quiero dormir", "I want to sleep", "😴"]]),
+    T("dame", "Dame ___", "Give me ___", "🤲", [
+      ["Dame agua", "Give me water", "💧"], ["Dame galleta", "Give me cookie", "🍪"], ["Dame pelota", "Give me ball", "⚽"],
+      ["Dame leche", "Give me milk", "🥛"], ["Dame carro", "Give me car", "🚗"], ["Dame eso", "Give me that", "👉"],
+      ["Dame crayones", "Give me crayons", "🖍️"], ["Dame bloques", "Give me blocks", "🧱"]]),
+    T("mas", "Más ___", "More ___", "➕", [
+      ["Más agua", "More water", "💧"], ["Más burbujas", "More bubbles", "🫧"], ["Más música", "More music", "🎵"],
+      ["Más galletas", "More cookies", "🍪"], ["Más cosquillas", "More tickles", "🤭"], ["Más bloques", "More blocks", "🧱"]]),
+    T("no", "No ___", "Saying no", "🙅", [
+      ["No quiero", "I don't want", "🙅"], ["No, gracias", "No, thank you", "🖐️"], ["No más", "No more", "✋"],
+      ["Ya no", "Not anymore", "🛑"], ["Todavía no", "Not yet", "⏳"]]),
+    T("acciones", "Acciones", "Actions", "🏃", [
+      ["Abre esto", "Open this", "📦"], ["Ven aquí", "Come here", "👋"], ["Mi turno", "My turn", "🙋"],
+      ["Otra vez", "Again", "🔁"], ["Mira esto", "Look at this", "👀"], ["Vamos afuera", "Let's go outside", "🌳"]]),
   ],
   3: [
-    { es: "Quiero más agua", en: "I want more water", pic: "💧" },
-    { es: "Abre la puerta", en: "Open the door", pic: "🚪" },
-    { es: "Dame la pelota", en: "Give me the ball", pic: "⚽" },
-    { es: "Ayúdame, por favor", en: "Help me, please", pic: "🤝" },
-    { es: "Quiero ir afuera", en: "I want to go outside", pic: "🌳" },
-    { es: "Quiero un abrazo", en: "I want a hug", pic: "🤗" },
-    { es: "Quiero una manzana", en: "I want an apple", pic: "🍎" },
-    { es: "Quiero mi carro", en: "I want my car", pic: "🚗" },
+    T("quieromas", "Quiero más ___", "I want more ___", "🙌", [
+      ["Quiero más agua", "I want more water", "💧"], ["Quiero más burbujas", "I want more bubbles", "🫧"],
+      ["Quiero más galletas", "I want more cookies", "🍪"], ["Quiero más música", "I want more music", "🎵"],
+      ["Quiero más leche", "I want more milk", "🥛"], ["Quiero más bloques", "I want more blocks", "🧱"]]),
+    T("quiero", "Quiero un / una ___", "I want a ___", "🙋", [
+      ["Quiero un abrazo", "I want a hug", "🤗"], ["Quiero una manzana", "I want an apple", "🍎"],
+      ["Quiero mi carro", "I want my car", "🚗"], ["Quiero ir afuera", "I want to go outside", "🌳"],
+      ["Quiero la pelota", "I want the ball", "⚽"], ["Quiero ver caricaturas", "I want to watch cartoons", "📺"]]),
+    T("dame", "Dame el / la ___", "Give me the ___", "🤲", [
+      ["Dame la pelota", "Give me the ball", "⚽"], ["Dame el carro", "Give me the car", "🚗"],
+      ["Dame la leche", "Give me the milk", "🥛"], ["Dame los bloques", "Give me the blocks", "🧱"],
+      ["Dame mi osito", "Give me my teddy bear", "🧸"], ["Dame la galleta", "Give me the cookie", "🍪"]]),
+    T("noquiero", "No quiero ___", "I don't want ___", "🙅", [
+      ["No quiero agua", "I don't want water", "💧", true], ["No quiero dormir", "I don't want to sleep", "😴", true],
+      ["No quiero bañarme", "I don't want a bath", "🛁", true], ["No quiero comer", "I don't want to eat", "🍽️", true],
+      ["No quiero eso", "I don't want that", "👉", true], ["No quiero ir", "I don't want to go", "🚗", true]]),
+    T("porfavor", "___, por favor", "___, please", "🙏", [
+      ["Agua, por favor", "Water, please", "💧"], ["Ayuda, por favor", "Help, please", "🤝"],
+      ["Galleta, por favor", "Cookie, please", "🍪"], ["Abre, por favor", "Open, please", "📦"],
+      ["Más, por favor", "More, please", "🙌"], ["Leche, por favor", "Milk, please", "🥛"]]),
+    T("acciones", "Acciones", "Actions", "🏃", [
+      ["Abre la puerta", "Open the door", "🚪"], ["Abre la caja", "Open the box", "📦"],
+      ["Prende la luz", "Turn on the light", "💡"], ["Apaga la tele", "Turn off the TV", "📺"],
+      ["Ven a jugar", "Come play", "🧸"], ["Empuja el carro", "Push the car", "🚗"]]),
   ],
   4: [
-    { es: "Quiero leche, por favor", en: "I want milk, please", pic: "🥛" },
-    { es: "Quiero ir al baño", en: "I want to go to the bathroom", pic: "🚽" },
-    { es: "Dame la pelota roja", en: "Give me the red ball", pic: "🔴" },
-    { es: "¿Me ayudas, por favor?", en: "Can you help me, please?", pic: "🤝" },
-    { es: "Quiero jugar con carros", en: "I want to play with cars", pic: "🏎️" },
-    { es: "Quiero comer una galleta", en: "I want to eat a cookie", pic: "🍪" },
-    { es: "¿Puedes abrir la caja?", en: "Can you open the box?", pic: "📦" },
-    { es: "Quiero ir al parque", en: "I want to go to the park", pic: "🛝" },
-    { es: "Quiero tomar agua fría", en: "I want to drink cold water", pic: "🧊" },
+    T("quiero", "Quiero ___", "I want ___", "🙋", [
+      ["Quiero ir al parque", "I want to go to the park", "🛝"], ["Quiero ir al baño", "I want to go to the bathroom", "🚽"],
+      ["Quiero jugar con carros", "I want to play with cars", "🏎️"], ["Quiero comer una galleta", "I want to eat a cookie", "🍪"],
+      ["Quiero tomar agua fría", "I want to drink cold water", "🧊"], ["Quiero jugar con burbujas", "I want to play with bubbles", "🫧"]]),
+    T("dame", "Dame ___, por favor", "Give me ___, please", "🤲", [
+      ["Dame agua, por favor", "Give me water, please", "💧"], ["Dame leche, por favor", "Give me milk, please", "🥛"],
+      ["Dame eso, por favor", "Give me that, please", "👉"], ["Dame crayones, por favor", "Give me crayons, please", "🖍️"],
+      ["Dame bloques, por favor", "Give me blocks, please", "🧱"], ["Dame galletas, por favor", "Give me cookies, please", "🍪"]]),
+    T("noquiero", "No quiero ___", "I don't want ___", "🙅", [
+      ["No quiero comer eso", "I don't want to eat that", "🍽️", true], ["No quiero ir ahora", "I don't want to go now", "🚗", true],
+      ["No quiero más agua", "I don't want more water", "💧", true], ["No quiero tomar leche", "I don't want to drink milk", "🥛", true],
+      ["No quiero jugar ahora", "I don't want to play now", "🧸", true], ["No quiero ir afuera", "I don't want to go outside", "🌳", true]]),
+    T("preguntas", "¿Puedo…? ¿Me das…?", "Asking questions", "❓", [
+      ["¿Me ayudas, por favor?", "Can you help me, please?", "🤝"], ["¿Puedes abrir la caja?", "Can you open the box?", "📦"],
+      ["¿Puedo ir al baño?", "Can I go to the bathroom?", "🚽"], ["¿Puedo jugar con eso?", "Can I play with that?", "🧸"],
+      ["¿Me das más agua?", "Can you give me more water?", "💧"], ["¿Me das la pelota?", "Can you give me the ball?", "⚽"]]),
   ],
 };
+
 const PRAISE = ["¡Muy bien!", "¡Excelente!", "¡Fantástico!", "¡Lo hiciste!", "¡Súper!", "¡Bravo!", "¡Qué bien pides!", "¡Increíble!"];
 const TILE_COLORS = ["#ff6b6b", "#4d96ff", "#6bcb77", "#9b5de5", "#f59e0b", "#f15bb5"];
 
@@ -290,25 +356,51 @@ let level = 1, deck = [], idx = 0, card = null, tokens = [], nextWord = 0, misse
 let stars = store.get("stars", 0);
 const opt = { en: store.get("showEn", true), auto: store.get("auto", true) };
 
-function show(id) { $("#home").hidden = id !== "home"; $("#play").hidden = id !== "play"; }
+function show(id) { for (const k of ["home", "types", "play"]) $("#" + k).hidden = k !== id; window.scrollTo(0, 0); }
 function updateStars(bump) {
   const el = $("#stars"); el.textContent = "⭐ " + stars;
   if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
 }
 
-function startLevel(l) {
+const wordsLabel = (l) => `${l} palabra${l > 1 ? "s" : ""}`;
+let typeKey = null;
+
+// Step 2: choose what kind of request to practice at this length.
+function openTypes(l) {
   SFX.unlock();
   level = l;
-  deck = shuffle([...(l === "mix" ? Object.values(LEVELS).flat() : LEVELS[l])]);
+  $("#types-tag").textContent = wordsLabel(l);
+  const list = $("#type-list"); list.innerHTML = "";
+  const all = { key: "all", es: "¡Todas!", en: "All of them", icon: "🎲", items: LEVELS[l].flatMap((t) => t.items) };
+  [...LEVELS[l], all].forEach((t, i) => {
+    const b = document.createElement("button"); b.className = "type";
+    b.style.setProperty("--c", TILE_COLORS[i % TILE_COLORS.length]);
+    b.innerHTML = `<span class="ic"></span><b></b><i></i><span class="ex"></span>`;
+    b.querySelector(".ic").textContent = t.icon;
+    b.querySelector("b").textContent = t.es;
+    b.querySelector("i").textContent = t.en;
+    b.querySelector(".ex").textContent = t.key === "all" ? `${t.items.length} pedidos` : `“${t.items[0].es}”`;
+    b.onclick = () => startPractice(l, t);
+    list.appendChild(b);
+  });
+  show("types");
+}
+
+// Step 3: play a shuffled deck of the chosen requests ("mix" = everything).
+function startPractice(l, type) {
+  SFX.unlock();
+  level = l; typeKey = type ? type.key : null;
+  const pool = l === "mix" ? Object.values(LEVELS).flat().flatMap((t) => t.items) : type.items;
+  deck = shuffle([...pool]);
   idx = 0;
-  $("#lvl-tag").textContent = l === "mix" ? "🎲 Mezcla" : `${l} palabra${l > 1 ? "s" : ""}`;
+  $("#lvl-tag").textContent = l === "mix" ? "🎲 Mezcla" : `${wordsLabel(l)} · ${type.es}`;
   show("play"); updateStars(); loadCard();
 }
 
 function loadCard() {
   if (idx >= deck.length) { shuffle(deck); idx = 0; }
   card = deck[idx]; tokens = card.es.split(" "); nextWord = 0; misses = 0; done = false;
-  $("#pic").textContent = card.pic;
+  $("#pic").textContent = card.pic; $("#pic").classList.toggle("neg", !!card.neg);
   $("#en").textContent = card.en; $("#en").hidden = !opt.en;
 
   const slots = $("#slots"); slots.innerHTML = "";
@@ -669,8 +761,9 @@ const Reward = (() => {
 })();
 
 /* ---------------- Wire up ---------------- */
-document.querySelectorAll(".level").forEach((b) => (b.onclick = () => startLevel(b.dataset.level === "mix" ? "mix" : +b.dataset.level)));
-$("#home-btn").onclick = () => { speechSynthesis?.cancel(); show("home"); };
+document.querySelectorAll(".level").forEach((b) => (b.onclick = () => (b.dataset.level === "mix" ? startPractice("mix") : openTypes(+b.dataset.level))));
+$("#home-btn").onclick = () => { speechSynthesis?.cancel(); level === "mix" ? show("home") : openTypes(level); };
+$("#types-back").onclick = () => show("home");
 $("#pic").onclick = () => say(card.es);
 $("#listen").onclick = () => say(card.es);
 $("#slow").onclick = () => say(card.es, { rate: 0.55 });
@@ -690,7 +783,7 @@ setTimeout(() => {
   if (!("speechSynthesis" in window)) $("#voice-note").textContent = "This browser can't speak. Try Chrome, Safari, or Edge.";
   else if (!voice) $("#voice-note").textContent = "Tip: no Spanish voice found on this device. Add one in your system's speech settings for the best audio.";
 }, 1500);
-window.__pide = { Reward, startLevel, complete };
+window.__pide = { Reward, openTypes, startPractice, complete, LEVELS };
 </script>
 </body>
 </html>

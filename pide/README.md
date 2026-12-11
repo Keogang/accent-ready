@@ -22,19 +22,26 @@ needs no install, build, or internet connection.
    - balls rolling down a flowery hill,
    - marbles zig-zagging down a marble run.
 
-## Levels
+## Choosing what to practice
 
-| Level | Example |
+1. **How many words?** Pick 1, 2, 3, or 4 words, or **¡Mezcla!** for everything.
+2. **¿Qué quieres pedir?** Pick the kind of request, or **¡Todas!** for every
+   type at that length:
+
+| Words | Request types |
 |---|---|
-| 1 palabra | Agua, Más, Ayuda, Galleta |
-| 2 palabras | Más agua, Mi turno, Abre esto |
-| 3 palabras | Quiero más agua, Ayúdame, por favor |
-| 4 palabras | Quiero ir al baño, ¿Me ayudas, por favor? |
-| ¡Mezcla! | All levels mixed |
+| 1 | Cosas (Agua, Pelota) · Palabras clave (Más, Ayuda, Alto) · Cariño (Abrazo, Arriba) |
+| 2 | Quiero ___ · Dame ___ · Más ___ · No ___ (No quiero, Todavía no) · Acciones (Mi turno, Otra vez) |
+| 3 | Quiero más ___ · Quiero un/una ___ · Dame el/la ___ · No quiero ___ · ___, por favor · Acciones (Abre la puerta) |
+| 4 | Quiero ___ (Quiero ir al parque) · Dame ___, por favor · No quiero ___ · Preguntas (¿Puedo ir al baño?) |
 
-Edit the `LEVELS` list near the top of the script in `index.html` to add or
-change requests. Each request needs a Spanish phrase, an English gloss, and
-an emoji picture.
+Refusals ("No quiero agua") show a red "no" sign over the picture.
+
+To add or change requests, edit the `LEVELS` list near the top of the script
+in `index.html`. Each type has a Spanish label, an English label, an icon,
+and its requests as `[Spanish, English, picture]` rows (add `true` as a
+fourth value to draw the "no" sign). Each request must have exactly the
+number of words for its level.
 
 ## Notes
 
