@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>T-Sound Launcher</title>
+<style>
+  :root {
+    --bg: #f3f0ff; --ink: #2b2350; --muted: #6b6390; --card: #ffffff;
+    --accent: #6c4cf1; --accent2: #ff7a59;
+    --c-correct: #22a861; --c-min: #4bb7c9; --c-mod: #f2b632; --c-max: #f07f2e; --c-inc: #e2445c;
+    --radius: 18px;
+    --emoji: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--ink);
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: none; }
+  .screen { display: none; min-height: 100%; }
+  .screen.active { display: block; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+  /* ---------- Setup ---------- */
+  .hero { text-align: center; padding: 18px 0 6px; }
+  .hero h1 { margin: 0; font-size: clamp(30px, 6vw, 48px); letter-spacing: -0.5px; }
+  .hero h1 .big-t { color: var(--accent2); }
+  .hero p { margin: 6px 0 0; color: var(--muted); }
+  .panel { background: var(--card); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0;
+           box-shadow: 0 4px 0 rgba(60,40,140,.08); }
+  .panel h2 { margin: 0 0 10px; font-size: 18px; }
+  .panel .hint { color: var(--muted); font-size: 14px; margin: -4px 0 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { padding: 12px 16px; border-radius: 999px; background: #eeeafc; font-weight: 700; font-size: 16px;
+          border: 3px solid transparent; transition: transform .08s; }
+  .chip:active { transform: scale(.96); }
+  .chip.on { background: #fff; border-color: var(--accent); color: var(--accent); box-shadow: 0 3px 0 rgba(108,76,241,.25); }
+  .chip .em { font-family: var(--emoji); margin-right: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  input[type=text], textarea { width: 100%; font: inherit; padding: 12px 14px; border-radius: 12px;
+    border: 2px solid #ddd6fb; background: #faf9ff; color: var(--ink); }
+  textarea { min-height: 90px; resize: vertical; }
+  label.check { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--muted); }
+  .bigbtn { display: block; width: 100%; padding: 18px; font-size: 22px; font-weight: 800; border-radius: 16px;
+            background: var(--accent); color: #fff; box-shadow: 0 5px 0 #4a2fc2; margin-top: 10px; }
+  .bigbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #4a2fc2; }
+  .bigbtn.alt { background: #fff; color: var(--accent); box-shadow: 0 5px 0 #d4cbfb; border: 2px solid #d4cbfb; }
+  .err { color: var(--c-inc); font-weight: 700; min-height: 1.2em; margin-top: 6px; }
+
+  /* ---------- Therapy ---------- */
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #fff;
+            box-shadow: 0 2px 0 rgba(60,40,140,.06); position: sticky; top: 0; z-index: 5; }
+  .topbar .title { font-weight: 800; font-size: 18px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill { background: #f3f0ff; border-radius: 999px; padding: 8px 12px; font-weight: 800; white-space: nowrap; }
+  .pill .em { font-family: var(--emoji); }
+  .iconbtn { background: #f3f0ff; border-radius: 12px; padding: 9px 12px; font-weight: 700; white-space: nowrap; }
+  .iconbtn .em { font-family: var(--emoji); }
+  .therapy-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .therapy-grid { grid-template-columns: 1fr; } }
+
+  .target-card { background: #fff; border-radius: 26px; padding: 18px; text-align: center;
+                 box-shadow: 0 6px 0 rgba(60,40,140,.1); position: relative; }
+  .tag-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .tag { font-size: 13px; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: #eeeafc; color: var(--accent);
+         text-transform: uppercase; letter-spacing: .5px; }
+  .tag.pos { background: #ffe9e2; color: #d2502d; }
+  .target-emoji { font-family: var(--emoji); font-size: clamp(80px, 16vw, 140px); line-height: 1.15; margin: 8px 0 0;
+                  animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg);} 50% { transform: translateY(-8px) rotate(2deg);} }
+  .target-text { font-weight: 900; line-height: 1.2; margin: 6px 0 4px; word-wrap: break-word; }
+  .target-text.word { font-size: clamp(44px, 9vw, 76px); }
+  .target-text.phrase { font-size: clamp(34px, 6.5vw, 54px); }
+  .target-text.sentence { font-size: clamp(26px, 4.8vw, 40px); }
+  .target-text .t { color: var(--accent2); text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: 6px; }
+  .rep { color: var(--muted); font-weight: 700; margin-top: 4px; }
+  .nav-row { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+  .nav-row button { background: #f3f0ff; border-radius: 12px; padding: 10px 16px; font-weight: 800; }
+
+  .score-panel { background: #fff; border-radius: 22px; padding: 14px; box-shadow: 0 6px 0 rgba(60,40,140,.1); }
+  .score-panel h3 { margin: 2px 4px 10px; font-size: 16px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+  .score-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sbtn { padding: 16px 10px; border-radius: 16px; color: #fff; font-weight: 900; font-size: 19px; line-height: 1.1;
+          box-shadow: 0 5px 0 rgba(0,0,0,.18); transition: transform .06s; }
+  .sbtn small { display: block; font-weight: 700; font-size: 12px; opacity: .92; margin-top: 3px; }
+  .sbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .sbtn.correct { background: var(--c-correct); grid-column: span 2; font-size: 24px; }
+  .sbtn.min { background: var(--c-min); }
+  .sbtn.mod { background: var(--c-mod); color: #3b2a00; }
+  .sbtn.max { background: var(--c-max); }
+  .sbtn.inc { background: var(--c-inc); }
+  .row-actions { display: flex; gap: 10px; margin-top: 10px; }
+  .row-actions button { flex: 1; background: #f3f0ff; border-radius: 12px; padding: 11px; font-weight: 800; }
+
+  .elicit-btn { scroll-margin-top: 70px; width: 100%; margin-top: 12px; background: #fff7d6; border: 3px solid #f2d36b; border-radius: 16px;
+                padding: 14px; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .elicit-btn .em { font-family: var(--emoji); font-size: 22px; }
+  .elicit-btn .chev { transition: transform .2s; }
+  .elicit-btn.open .chev { transform: rotate(180deg); }
+  .elicit-box { max-height: 0; overflow: hidden; transition: max-height .35s ease; }
+  .elicit-box.open { max-height: 4000px; }
+  .elicit-inner { background: #fffdf2; border: 3px solid #f2d36b; border-top: none; border-radius: 0 0 16px 16px;
+                  margin-top: -8px; padding: 16px 14px 8px; }
+  details.tech { background: #fff; border-radius: 12px; margin-bottom: 8px; padding: 2px 12px; border: 1px solid #f0e3a8; }
+  details.tech summary { font-weight: 900; padding: 10px 0; cursor: pointer; list-style: none; }
+  details.tech summary::-webkit-details-marker { display: none; }
+  details.tech summary::before { content: "▸ "; color: #c29b10; }
+  details.tech[open] summary::before { content: "▾ "; }
+  details.tech ul { margin: 0 0 10px; padding-left: 20px; }
+  details.tech li { margin: 6px 0; line-height: 1.35; }
+  details.tech li b { color: #7a5a00; }
+  .say { background: #f3f0ff; border-radius: 6px; padding: 0 5px; font-style: italic; }
+
+  .tally { background: #fff; border-radius: 22px; padding: 14px; margin-top: 16px; box-shadow: 0 6px 0 rgba(60,40,140,.1); }
+  .tally-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; }
+  .tally-grid div { border-radius: 12px; padding: 8px 2px; font-size: 12px; font-weight: 800; color: #fff; }
+  .tally-grid b { display: block; font-size: 22px; }
+  .pct-row { display: flex; gap: 10px; margin-top: 10px; }
+  .pct { flex: 1; background: #f3f0ff; border-radius: 12px; padding: 10px; text-align: center; font-weight: 800; font-size: 13px; color: var(--muted); }
+  .pct b { display: block; font-size: 26px; color: var(--ink); }
+  .dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); opacity: 0; visibility: hidden; background: var(--ink); color: #fff;
+           padding: 12px 18px; border-radius: 14px; font-weight: 800; transition: transform .25s; z-index: 50; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
+
+  /* ---------- Summary ---------- */
+  table.sum { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.sum th, table.sum td { padding: 8px 6px; border-bottom: 1px solid #eeeafc; text-align: center; }
+  table.sum th:first-child, table.sum td:first-child { text-align: left; }
+  .marks { display: flex; flex-wrap: wrap; gap: 4px; }
+  .mark { font-size: 11px; font-weight: 900; color: #fff; padding: 2px 6px; border-radius: 6px; }
+
+  /* ---------- Game ---------- */
+  #game { position: fixed; inset: 0; z-index: 100; display: none; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #game.active { display: block; }
+  #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .g-hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 10px; align-items: center; pointer-events: none; }
+  .g-hud > * { pointer-events: auto; }
+  .g-pill { background: rgba(255,255,255,.88); border-radius: 999px; padding: 8px 14px; font-weight: 900; font-size: 20px; }
+  .g-pill .em { font-family: var(--emoji); }
+  .g-space { flex: 1; }
+  .g-close { background: rgba(255,255,255,.88); border-radius: 999px; padding: 8px 14px; font-weight: 900; font-size: 16px; }
+  .g-hint { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); background: rgba(255,255,255,.9);
+            padding: 10px 18px; border-radius: 999px; font-weight: 900; font-size: 20px; pointer-events: none; transition: opacity .3s; white-space: nowrap; }
+  .g-banner { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
+              background: rgba(30,20,70,.35); }
+  .g-banner.show { display: flex; }
+  .g-banner .card { background: #fff; border-radius: 28px; padding: 26px 30px; text-align: center; animation: popin .35s cubic-bezier(.2,1.6,.4,1);
+                    box-shadow: 0 10px 0 rgba(0,0,0,.15); max-width: 90vw; }
+  @keyframes popin { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .g-banner h2 { margin: 0; font-size: clamp(32px, 7vw, 56px); color: var(--accent2); }
+  .g-banner .stars { font-family: var(--emoji); font-size: 40px; margin: 6px 0 14px; }
+  .g-banner button { background: var(--accent); color: #fff; font-weight: 900; font-size: 22px; padding: 16px 28px; border-radius: 16px; box-shadow: 0 5px 0 #4a2fc2; }
+</style>
+</head>
+<body>
+
+<!-- ================= SETUP ================= -->
+<section id="setup" class="screen active">
+  <div class="wrap">
+    <div class="hero">
+      <h1>Launch the <span class="big-t">T</span>!</h1>
+      <p>Practice the /t/ sound, score each response, then earn a silly launch.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Student</h2>
+      <input id="studentName" type="text" placeholder="Name or initials (optional)" autocomplete="off">
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Level</h2>
+        <p class="hint">Pick one or more.</p>
+        <div class="chips" id="levelChips"></div>
+      </div>
+      <div class="panel">
+        <h2>Position of /t/</h2>
+        <p class="hint">Pick one or more.</p>
+        <div class="chips" id="posChips"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>What gets launched?</h2>
+      <div class="chips" id="themeChips"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Launch after…</h2>
+        <div class="chips" id="ruleChips"></div>
+      </div>
+      <div class="panel">
+        <h2>Shots per launch</h2>
+        <div class="chips" id="shotChips"></div>
+        <h2 style="margin-top:16px">Trials per target</h2>
+        <div class="chips" id="repChips"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Your own targets (optional)</h2>
+      <p class="hint">One per line. The app underlines every /t/ for you.</p>
+      <textarea id="customTargets" placeholder="Tacos on Tuesday&#10;Put it on the table"></textarea>
+      <label class="check"><input type="checkbox" id="customOnly"> Use only my targets</label>
+      <label class="check"><input type="checkbox" id="soundOn" checked> Sound effects</label>
+    </div>
+
+    <div class="err" id="setupErr"></div>
+    <button class="bigbtn" id="startBtn">Start session 🚀</button>
+    <button class="bigbtn alt" id="resumeBtn" style="display:none">Resume current session</button>
+  </div>
+</section>
+
+<!-- ================= THERAPY ================= -->
+<section id="therapy" class="screen">
+  <div class="topbar">
+    <div class="title" id="tbTitle">Session</div>
+    <div class="pill"><span class="em">⭐</span> <span id="starCount">0</span></div>
+    <div class="pill" id="trialCount">0 trials</div>
+    <button class="iconbtn" id="toSetup"><span class="em">⚙️</span> Setup</button>
+    <button class="iconbtn" id="toSummary"><span class="em">📊</span> Data</button>
+  </div>
+  <div class="wrap">
+    <div class="therapy-grid">
+      <div>
+        <div class="target-card">
+          <div class="tag-row"><span class="tag" id="tLevel">Word</span><span class="tag pos" id="tPos">Initial</span></div>
+          <div class="target-emoji" id="tEmoji">🐢</div>
+          <div class="target-text word" id="tText">turtle</div>
+          <div class="rep" id="tRep"></div>
+          <div class="nav-row">
+            <button id="prevBtn">◀ Back</button>
+            <button id="launchNowBtn">🎯 Launch now</button>
+            <button id="skipBtn">Skip ▶</button>
+          </div>
+        </div>
+
+        <button class="elicit-btn" id="elicitBtn"><span class="em">💡</span> Elicitation techniques <span class="chev">▾</span></button>
+        <div class="elicit-box" id="elicitBox"><div class="elicit-inner" id="elicitInner"></div></div>
+      </div>
+
+      <div>
+        <div class="score-panel">
+          <h3>Score this response</h3>
+          <div class="score-btns">
+            <button class="sbtn correct" data-score="C">✓ Correct<small>independent</small></button>
+            <button class="sbtn min" data-score="MIN">Min cues<small>correct w/ minimal</small></button>
+            <button class="sbtn mod" data-score="MOD">Mod cues<small>correct w/ moderate</small></button>
+            <button class="sbtn max" data-score="MAX">Max cues<small>correct w/ maximal</small></button>
+            <button class="sbtn inc" data-score="X">✗ Incorrect<small>even with cues</small></button>
+          </div>
+          <div class="row-actions">
+            <button id="undoBtn">↶ Undo last</button>
+          </div>
+        </div>
+
+        <div class="tally">
+          <div class="tally-grid" id="tallyGrid"></div>
+          <div class="pct-row">
+            <div class="pct"><b id="pctInd">–</b>Independent</div>
+            <div class="pct"><b id="pctCue">–</b>With cues</div>
+          </div>
+          <div class="dots" id="dots"></div>
+          <div class="legend"><b>Cue guide:</b> Min = indirect verbal/gestural reminder (“Use your tongue tip”). Mod = visual model or phonetic cue plus reminder. Max = direct model, tactile/placement cue, or imitation.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section id="summary" class="screen">
+  <div class="topbar">
+    <div class="title">Session data</div>
+    <button class="iconbtn" id="sumBack">◀ Back to practice</button>
+  </div>
+  <div class="wrap">
+    <div class="panel">
+      <h2 id="sumHead">Summary</h2>
+      <div id="sumTable"></div>
+    </div>
+    <div class="panel">
+      <h2>Session note</h2>
+      <p class="hint">Edit as needed, then copy it into your documentation.</p>
+      <textarea id="noteText" style="min-height:170px"></textarea>
+      <div class="row-actions">
+        <button id="copyNote">📋 Copy note</button>
+        <button id="csvBtn">⬇️ Download CSV</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Trial by trial</h2>
+      <div id="trialList"></div>
+    </div>
+    <button class="bigbtn alt" id="newSession">End &amp; start a new session</button>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<div id="game">
+  <canvas id="gameCanvas"></canvas>
+  <div class="g-hud">
+    <div class="g-pill" id="gShots"></div>
+    <div class="g-pill"><span class="em">⭐</span> <span id="gStars">0</span></div>
+    <div class="g-space"></div>
+    <button class="g-close" id="gClose">Done ✕</button>
+  </div>
+  <div class="g-hint" id="gHint">Pull back and let go!</div>
+  <div class="g-banner" id="gBanner">
+    <div class="card">
+      <h2 id="gBannerTitle">AWESOME!</h2>
+      <div class="stars" id="gBannerStars">⭐⭐⭐</div>
+      <button id="gBannerBtn">Back to talking ➜</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   TARGET LISTS
+   ===================================================================== */
+const TARGETS = {
+  word: {
+    initial: [
+      ['toe','🦶'],['tea','🍵'],['ten','🔟'],['two','✌️'],['toy','🪀'],['tie','👔'],['tub','🛁'],
+      ['turtle','🐢'],['tiger','🐯'],['taco','🌮'],['tooth','🦷'],['toast','🍞'],['tent','⛺'],
+      ['tomato','🍅'],['turkey','🦃'],['tower','🗼'],['tongue','👅'],['ticket','🎟️'],['toad','🐸'],
+      ['taxi','🚕'],['tire','🛞'],['tulip','🌷'],['tornado','🌪️'],['tennis','🎾'],['teddy bear','🧸']
+    ],
+    medial: [
+      ['guitar','🎸'],['hotel','🏨'],['potato','🥔'],['cartoon','📺'],['tattoo','💪'],['between','↔️'],
+      ['return','↩️'],['attack','⚔️'],['pretend','🎭'],['football','🏈'],['hot dog','🌭'],['seatbelt','🚗'],
+      ['notebook','📓'],['meatball','🍝'],['outside','🌳'],['footprints','👣'],['octopus','🐙'],
+      ['lightbulb','💡'],['sixteen','🎂'],['eighteen','🎈'],['nightlight','🌙'],['pitcher','🫗']
+    ],
+    final: [
+      ['hat','🎩'],['cat','🐱'],['boat','⛵'],['coat','🧥'],['eat','🍽️'],['feet','🦶'],['bat','🦇'],
+      ['net','🥅'],['kite','🪁'],['nut','🥜'],['goat','🐐'],['gate','🚧'],['rat','🐀'],['pot','🍲'],
+      ['jet','✈️'],['hot','🔥'],['light','💡'],['robot','🤖'],['rocket','🚀'],['carrot','🥕'],
+      ['basket','🧺'],['bucket','🪣'],['parrot','🦜'],['eight','8️⃣'],['night','🌙'],['boot','👢'],
+      ['heart','❤️'],['toilet','🚽'],['chocolate','🍫']
+    ]
+  },
+  phrase: {
+    initial: [
+      ['ten toes','🦶'],['a tiny turtle','🐢'],['two tacos','🌮'],['tickle my tummy','😆'],['a tall tower','🗼'],
+      ['toast and tea','🍞'],['a tired tiger','🐯'],['touch your toes','🤸'],['tap the table','✋'],
+      ['my loose tooth','🦷'],['turn on the TV','📺'],['a tiny toad','🐸']
+    ],
+    medial: [
+      ['play the guitar','🎸'],['a fancy hotel','🏨'],['a hot potato','🥔'],['watch a cartoon','📺'],
+      ['between the trees','🌳'],['return the book','📚'],['pretend to fly','🦸'],['throw the football','🏈'],
+      ['a big hot dog','🌭'],['buckle your seatbelt','🚗'],['a giant meatball','🍝'],['play outside','🌳'],
+      ['a purple octopus','🐙'],['sixteen candles','🎂']
+    ],
+    final: [
+      ['a silly hat','🎩'],['a fast boat','⛵'],['pet the cat','🐱'],['fly a kite','🪁'],['a hungry goat','🐐'],
+      ['a big rocket','🚀'],['eat a carrot','🥕'],['my wet feet','💦'],['a dancing robot','🤖'],
+      ['a hot pot','🍲'],['a sleepy bat','🦇'],['good night','🌙'],['a stinky boot','👢'],['a green parrot','🦜']
+    ]
+  },
+  sentence: {
+    initial: [
+      ['The tiger ate ten tacos.','🐯'],['Tom has two teddy bears.','🧸'],['The turtle took a long time.','🐢'],
+      ['Tickle my tummy, please!','😆'],['I like toast and tea.','🍞'],['The tall tower is tipping!','🗼'],
+      ['Touch your toes and turn around.','🤸'],['The toad is on the table.','🐸'],['The taxi is ten minutes late.','🚕'],
+      ['My tooth is very tiny.','🦷']
+    ],
+    medial: [
+      ['I play the guitar after school.','🎸'],['We stayed at a big hotel.','🏨'],['The potato is very hot.','🥔'],
+      ['My favorite cartoon is on.','📺'],['Buckle your seatbelt in the car.','🚗'],['The octopus has eight arms.','🐙'],
+      ['We played football outside.','🏈'],['I ate a hot dog for lunch.','🌭'],['Sixteen ducks swam by.','🦆'],
+      ['The meatball rolled away.','🍝'],['Let\u2019s pretend we can fly.','🦸']
+    ],
+    final: [
+      ['The cat sat on a hat.','🐱'],['I flew my kite at night.','🪁'],['The goat ate my coat!','🐐'],
+      ['The robot can eat a carrot.','🤖'],['My feet got wet.','💦'],['A bat flew out.','🦇'],
+      ['The rocket is fast.','🚀'],['Put the pot on the plate.','🍲'],['The parrot wants a peanut.','🦜'],
+      ['I sat on a toilet!','🚽']
+    ]
+  }
+};
+
+const LEVELS = [['word','Word','🔤'],['phrase','Phrase','🧩'],['sentence','Sentence','💬']];
+const POSITIONS = [['initial','Initial','⬅️'],['medial','Medial','↔️'],['final','Final','➡️']];
+const THEMES = [
+  ['birds','Birds vs. Block Monsters','🐦'],
+  ['balls','Ball Blast','⚽'],
+  ['face','Food at a Silly Face','🥧'],
+  ['rex','Tacos for T-Rex','🦖'],
+  ['mix','Surprise mix','🎲']
+];
+const RULES = [['every','Every response'],['correct','Correct (any cue level)'],['indep','Independent correct only'],['three','Every 3 responses']];
+const SCORE_INFO = {
+  C:   { label: 'Correct',  short: 'C',   color: 'var(--c-correct)' },
+  MIN: { label: 'Min cues', short: 'Min', color: 'var(--c-min)' },
+  MOD: { label: 'Mod cues', short: 'Mod', color: 'var(--c-mod)' },
+  MAX: { label: 'Max cues', short: 'Max', color: 'var(--c-max)' },
+  X:   { label: 'Incorrect',short: 'X',   color: 'var(--c-inc)' }
+};
+
+/* =====================================================================
+   ELICITATION TECHNIQUES
+   ===================================================================== */
+const ELICIT = {
+  placement: { title: 'Phonetic placement (where the tongue goes)', items: [
+    '<b>Tongue tip up:</b> “Put the tip of your tongue on the bumpy spot behind your top teeth. Press… now pop it down!”',
+    '<b>Find the bumpy spot:</b> touch the alveolar ridge with a swab, flavored tongue depressor, or a dab of peanut butter (check allergies) so the child can feel the target.',
+    '<b>Mirror:</b> sit side by side at a mirror; show your tongue tip lifting and dropping. Keep the back of the tongue down.',
+    '<b>Keep the lips relaxed:</b> lips stay open; jaw only slightly open. No puffed cheeks.'
+  ]},
+  cues: { title: 'Cues and names for the sound', items: [
+    '<b>Sound names:</b> the <span class="say">ticking clock</span> sound (t-t-t), the <span class="say">tippy-tap</span> sound, the <span class="say">tongue-tip</span> sound.',
+    '<b>Hand cue:</b> tap your index finger up near your mouth each time you say /t/.',
+    '<b>Quiet sound:</b> /t/ is a whisper sound. Hand on throat — no buzz (contrast with /d/).',
+    '<b>Puff of air:</b> hold a tissue, feather, or the child’s hand in front of the mouth; the puff should move it.',
+    '<b>Visual cue card:</b> point to a picture of a clock or a tongue touching the ridge.'
+  ]},
+  shaping: { title: 'Shaping from sounds the child can already say', items: [
+    '<b>From /n/:</b> /n/ uses the same tongue spot. Say “nnnn,” keep the tongue up, then stop the hum and pop: “nnn-t.”',
+    '<b>From /d/:</b> whisper the /d/ with a puff of air — it turns into /t/.',
+    '<b>From /s/:</b> say “sss” and slowly raise the tongue tip until it seals and pops (“s-t”).',
+    '<b>Isolation → syllables:</b> t-t-t, then “tee, tie, toe, too,” then words.'
+  ]},
+  contrast: { title: 'Minimal pairs and auditory bombardment', items: [
+    '<b>Fronting/backing (t vs k):</b> tea–key, top–cop, tape–cape, tie–kai, two–coo.',
+    '<b>Voicing (t vs d):</b> two–do, tie–die, toe–dough, ten–den.',
+    '<b>Final deletion:</b> bee–beat, bow–boat, sea–seat, row–rote, tie–tight.',
+    '<b>Bombardment:</b> read 10–15 /t/ words while the child just listens, then ask “Did you hear the tippy-tap?”',
+    '<b>Judgment game:</b> you say a target right or wrong; the child gives a thumbs-up or thumbs-down.'
+  ]},
+  initial: { title: 'Initial position tips', items: [
+    '<b>Segment then blend:</b> “t… op” → shorten the gap → “top.”',
+    '<b>Big puff:</b> initial /t/ is aspirated; have the child blow the tissue on the first sound.',
+    '<b>Slide in slowly:</b> start with /t/ + vowel syllables that match the word (“tuh-tuh-turtle”).',
+    '<b>Stress the first sound:</b> model with a slightly louder, longer /t/: “Tttoe.”'
+  ]},
+  medial: { title: 'Medial position tips', items: [
+    '<b>Clap the syllables:</b> “gui – TAR,” “ho – TEL,” then put them back together.',
+    '<b>Backward chaining:</b> “tar” → “guitar”; “tel” → “hotel.”',
+    '<b>Compound words:</b> split them: “hot … dog,” “foot … ball,” then shorten the pause.',
+    '<b>Slow rate:</b> say the word at turtle speed, then rabbit speed.',
+    '<b>Note on flaps:</b> in American English, /t/ between vowels before an unstressed syllable (water, butter) often sounds like a quick /d/. The word list favors stressed or clear medial /t/ for that reason.'
+  ]},
+  final: { title: 'Final position tips', items: [
+    '<b>Don’t let it escape!</b> “Catch the T at the end.” Tap the table on the last sound.',
+    '<b>Exaggerate the release:</b> model “ca-T!” with a clear pop, then fade to a normal release.',
+    '<b>Add a vowel, then fade it:</b> “hat-uh” → “hat-uh” (quieter) → “hat.”',
+    '<b>Drag your finger:</b> slide a finger under the word and stop on the T; the child says the T when the finger stops.',
+    '<b>Linking:</b> use a following vowel to help: “hat on,” “eat it,” “boat is.”'
+  ]},
+  phrase: { title: 'Phrase level tips', items: [
+    '<b>Chunk it:</b> say the target word alone, then add one word at a time.',
+    '<b>Carrier phrase:</b> “I see a ___,” “I want ___.”',
+    '<b>Tap one finger per word</b> to slow the rate and leave space for the /t/.',
+    '<b>Delayed imitation:</b> model, count to 3 silently, then cue the child to say it.'
+  ]},
+  sentence: { title: 'Sentence level tips', items: [
+    '<b>Read with stress:</b> say the /t/ words a little louder the first time.',
+    '<b>Build up:</b> word → phrase → full sentence (expansion).',
+    '<b>Self-monitoring:</b> “Did you hear all your T’s? Show me one finger for each T.”',
+    '<b>Record and replay:</b> record the sentence on a tablet and judge it together.',
+    '<b>Fade the model:</b> full model → first word only → picture only.'
+  ]},
+  hierarchy: { title: 'Cue hierarchy (most to least support)', items: [
+    '<b>Max:</b> direct model + tactile/placement cue, or the child imitates right after you.',
+    '<b>Mod:</b> visual model (watch my mouth) or phonetic cue (“tongue tip up”) + reminder.',
+    '<b>Min:</b> indirect cue: a gesture, a pause, “Check your sound,” or “Try that again.”',
+    '<b>Independent:</b> no cue; the child produces the target from the picture or text.'
+  ]}
+};
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = (id) => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* Underline the /t/ letters that match the target position. Skips "th". */
+function highlightT(text, pos) {
+  return text.split(/(\s+)/).map((tok) => {
+    if (/^\s+$/.test(tok)) return tok;
+    const m = tok.match(/^([^A-Za-z]*)([A-Za-z\u2019']*)(.*)$/);
+    const pre = m[1], word = m[2], post = m[3];
+    const letters = word.toLowerCase();
+    const len = letters.replace(/[\u2019']/g, '').length;
+    let out = '';
+    for (let i = 0; i < word.length; i++) {
+      const ch = word[i];
+      const isT = letters[i] === 't' && letters[i + 1] !== 'h';
+      let match = false;
+      if (isT) {
+        const isFirst = i === 0;
+        const isLast = i === word.length - 1 || /^[\u2019']/.test(word.slice(i + 1));
+        if (pos === 'initial') match = isFirst;
+        else if (pos === 'final') match = isLast && len > 1;
+        else if (pos === 'medial') match = !isFirst && !isLast;
+        else match = true; // custom: every /t/
+      }
+      out += match ? `<span class="t">${esc(ch)}</span>` : esc(ch);
+    }
+    return esc(pre) + out + esc(post);
+  }).join('');
+}
+
+/* =====================================================================
+   STATE + STORAGE
+   ===================================================================== */
+const STORE = 'tlauncher.v1';
+const defaults = {
+  student: '', levels: ['word'], positions: ['initial'], theme: 'mix', rule: 'every',
+  shots: 2, reps: 1, custom: '', customOnly: false, sound: true
+};
+let state = { settings: { ...defaults }, session: null };
+
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE));
+    if (raw) state = { settings: { ...defaults, ...raw.settings }, session: raw.session || null };
+  } catch (e) {}
+}
+
+function buildQueue(s) {
+  let items = [];
+  if (!s.customOnly) {
+    for (const lv of s.levels) for (const ps of s.positions)
+      for (const [text, emoji] of TARGETS[lv][ps]) items.push({ text, emoji, level: lv, pos: ps });
+  }
+  const custom = (s.custom || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  for (const text of custom) {
+    const words = text.split(/\s+/).length;
+    items.push({ text, emoji: pick(['⭐','🎯','🗣️','🌟','🎉']), level: words === 1 ? 'word' : words <= 4 ? 'phrase' : 'sentence', pos: 'custom' });
+  }
+  return shuffle(items);
+}
+
+/* =====================================================================
+   SETUP SCREEN
+   ===================================================================== */
+function renderChips(el, options, isOn, onTap) {
+  el.innerHTML = '';
+  for (const [key, label, em] of options) {
+    const b = document.createElement('button');
+    b.className = 'chip' + (isOn(key) ? ' on' : '');
+    b.innerHTML = (em ? `<span class="em">${em}</span>` : '') + esc(label);
+    b.onclick = () => { onTap(key); renderSetup(); };
+    el.appendChild(b);
+  }
+}
+function toggleIn(arr, key) { return arr.includes(key) ? arr.filter((k) => k !== key) : [...arr, key]; }
+
+function renderSetup() {
+  const s = state.settings;
+  renderChips($('levelChips'), LEVELS, (k) => s.levels.includes(k), (k) => { s.levels = toggleIn(s.levels, k); });
+  renderChips($('posChips'), POSITIONS, (k) => s.positions.includes(k), (k) => { s.positions = toggleIn(s.positions, k); });
+  renderChips($('themeChips'), THEMES, (k) => s.theme === k, (k) => { s.theme = k; });
+  renderChips($('ruleChips'), RULES, (k) => s.rule === k, (k) => { s.rule = k; });
+  renderChips($('shotChips'), [[1,'1'],[2,'2'],[3,'3']], (k) => s.shots === k, (k) => { s.shots = k; });
+  renderChips($('repChips'), [[1,'1'],[2,'2'],[3,'3'],[5,'5']], (k) => s.reps === k, (k) => { s.reps = k; });
+  $('resumeBtn').style.display = state.session && state.session.trials.length ? 'block' : 'none';
+  save();
+}
+
+function readSetupInputs() {
+  const s = state.settings;
+  s.student = $('studentName').value.trim();
+  s.custom = $('customTargets').value;
+  s.customOnly = $('customOnly').checked;
+  s.sound = $('soundOn').checked;
+  Sfx.on = s.sound;
+}
+
+$('startBtn').onclick = () => {
+  readSetupInputs();
+  const s = state.settings;
+  const queue = buildQueue(s);
+  if (!queue.length) { $('setupErr').textContent = 'Pick at least one level and one position (or add your own targets).'; return; }
+  if (state.session && state.session.trials.length &&
+      !confirm('Start a new session? The current session data will be cleared. (Open “Data” first to copy it.)')) return;
+  $('setupErr').textContent = '';
+  state.session = { startedAt: new Date().toISOString(), student: s.student, queue, idx: 0, rep: 0, trials: [], stars: 0, since: 0 };
+  save(); Sfx.init(); show('therapy'); renderTherapy();
+};
+$('resumeBtn').onclick = () => {
+  readSetupInputs();
+  const s = state.settings;
+  if (state.session) {
+    state.session.student = s.student;
+    // Apply target choices made on the setup screen without losing data.
+    const queue = buildQueue(s);
+    if (queue.length) { state.session.queue = queue; state.session.idx = 0; state.session.rep = 0; }
+  }
+  save(); Sfx.init(); show('therapy'); renderTherapy();
+};
+
+/* =====================================================================
+   THERAPY SCREEN
+   ===================================================================== */
+function show(id) {
+  document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === id));
+  window.scrollTo(0, 0);
+}
+function currentTarget() { const se = state.session; return se.queue[se.idx % se.queue.length]; }
+
+function renderTherapy() {
+  const se = state.session, s = state.settings, t = currentTarget();
+  $('tbTitle').textContent = (se.student ? se.student + ' · ' : '') + '/t/ practice';
+  $('starCount').textContent = se.stars;
+  $('trialCount').textContent = se.trials.length + (se.trials.length === 1 ? ' trial' : ' trials');
+  $('tLevel').textContent = cap(t.level);
+  $('tPos').textContent = t.pos === 'custom' ? 'Custom' : cap(t.pos) + ' /t/';
+  $('tEmoji').textContent = t.emoji;
+  const tt = $('tText');
+  tt.className = 'target-text ' + t.level;
+  tt.innerHTML = highlightT(t.text, t.pos);
+  $('tRep').textContent = s.reps > 1 ? `Trial ${se.rep + 1} of ${s.reps} for this target` : '';
+  renderTally();
+  renderElicit(t);
+}
+
+function counts(trials) {
+  const c = { C: 0, MIN: 0, MOD: 0, MAX: 0, X: 0 };
+  for (const tr of trials) c[tr.score]++;
+  const total = trials.length;
+  const cued = c.MIN + c.MOD + c.MAX;
+  return { ...c, total, cued,
+    ind: total ? Math.round((c.C / total) * 100) : null,
+    withCues: total ? Math.round(((c.C + cued) / total) * 100) : null };
+}
+
+function renderTally() {
+  const se = state.session, c = counts(se.trials);
+  $('tallyGrid').innerHTML = Object.keys(SCORE_INFO).map((k) =>
+    `<div style="background:${SCORE_INFO[k].color}"><b>${c[k]}</b>${SCORE_INFO[k].short}</div>`).join('');
+  $('pctInd').textContent = c.ind === null ? '–' : c.ind + '%';
+  $('pctCue').textContent = c.withCues === null ? '–' : c.withCues + '%';
+  $('dots').innerHTML = se.trials.slice(-60).map((tr) =>
+    `<span class="dot" title="${esc(tr.text)}: ${SCORE_INFO[tr.score].label}" style="background:${SCORE_INFO[tr.score].color}"></span>`).join('');
+}
+
+function renderElicit(t) {
+  const order = [];
+  if (t.pos !== 'custom') order.push(t.pos);
+  if (t.level !== 'word') order.push(t.level);
+  order.push('placement', 'cues', 'shaping', 'contrast');
+  for (const p of ['initial', 'medial', 'final']) if (!order.includes(p)) order.push(p);
+  order.push('hierarchy');
+  $('elicitInner').innerHTML = order.map((k, i) => {
+    const sec = ELICIT[k];
+    const here = (k === t.pos || k === t.level) ? ' ⭐' : '';
+    return `<details class="tech"${i < 2 ? ' open' : ''}><summary>${sec.title}${here}</summary><ul>${sec.items.map((x) => `<li>${x}</li>`).join('')}</ul></details>`;
+  }).join('');
+}
+
+$('elicitBtn').onclick = () => {
+  const open = !$('elicitBox').classList.contains('open');
+  $('elicitBox').classList.toggle('open', open);
+  $('elicitBtn').classList.toggle('open', open);
+  if (open) setTimeout(() => $('elicitBtn').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+};
+
+function advance() {
+  const se = state.session;
+  se.rep++;
+  if (se.rep >= state.settings.reps) {
+    se.rep = 0; se.idx++;
+    if (se.idx >= se.queue.length) { se.queue = shuffle(se.queue); se.idx = 0; }
+  }
+}
+
+function shouldLaunch(score) {
+  const se = state.session, r = state.settings.rule;
+  if (r === 'every') return true;
+  if (r === 'correct') return score !== 'X';
+  if (r === 'indep') return score === 'C';
+  if (r === 'three') { se.since = (se.since || 0) + 1; if (se.since >= 3) { se.since = 0; return true; } return false; }
+  return true;
+}
+
+document.querySelectorAll('.sbtn').forEach((b) => {
+  b.onclick = () => {
+    const se = state.session, t = currentTarget(), score = b.dataset.score;
+    se.trials.push({ text: t.text, level: t.level, pos: t.pos, score, time: new Date().toISOString(), idx: se.idx, rep: se.rep, since: se.since || 0 });
+    const launch = shouldLaunch(score);
+    advance(); save(); renderTherapy();
+    if (launch) openGame();
+    else { Sfx.blip(); toast(SCORE_INFO[score].label + ' — recorded'); }
+  };
+});
+
+$('undoBtn').onclick = () => {
+  const se = state.session, tr = se.trials.pop();
+  if (!tr) { toast('Nothing to undo'); return; }
+  se.idx = Math.min(tr.idx, se.queue.length - 1); se.rep = tr.rep; se.since = tr.since;
+  save(); renderTherapy(); toast('Removed: ' + tr.text + ' (' + SCORE_INFO[tr.score].label + ')');
+};
+$('skipBtn').onclick = () => { const se = state.session; se.rep = 0; se.idx = (se.idx + 1) % se.queue.length; save(); renderTherapy(); };
+$('prevBtn').onclick = () => { const se = state.session; se.rep = 0; se.idx = (se.idx - 1 + se.queue.length) % se.queue.length; save(); renderTherapy(); };
+$('launchNowBtn').onclick = () => openGame();
+$('toSetup').onclick = () => { fillSetupInputs(); renderSetup(); show('setup'); };
+$('toSummary').onclick = () => { renderSummary(); show('summary'); };
+
+/* =====================================================================
+   SUMMARY
+   ===================================================================== */
+function groupKey(tr) { return tr.level + '|' + tr.pos; }
+function groupLabel(level, pos) { return (pos === 'custom' ? 'Custom targets' : cap(pos) + ' /t/') + ' – ' + level + ' level'; }
+
+function renderSummary() {
+  const se = state.session;
+  const trials = se ? se.trials : [];
+  const date = se ? new Date(se.startedAt) : new Date();
+  $('sumHead').textContent = `Summary · ${date.toLocaleDateString()}${se && se.student ? ' · ' + se.student : ''}`;
+  if (!trials.length) {
+    $('sumTable').innerHTML = '<p class="hint">No responses scored yet.</p>';
+    $('noteText').value = ''; $('trialList').innerHTML = ''; return;
+  }
+  const groups = {};
+  for (const tr of trials) (groups[groupKey(tr)] = groups[groupKey(tr)] || []).push(tr);
+  const rows = Object.entries(groups).map(([k, list]) => {
+    const [lv, ps] = k.split('|'); const c = counts(list);
+    return { label: groupLabel(lv, ps), c };
+  });
+  const all = counts(trials);
+  const tr = (label, c, bold) => `<tr${bold ? ' style="font-weight:900"' : ''}><td>${esc(label)}</td><td>${c.total}</td><td>${c.C}</td><td>${c.MIN}</td><td>${c.MOD}</td><td>${c.MAX}</td><td>${c.X}</td><td>${c.ind}%</td><td>${c.withCues}%</td></tr>`;
+  $('sumTable').innerHTML = `<div style="overflow-x:auto"><table class="sum"><tr><th>Target</th><th>Trials</th><th>C</th><th>Min</th><th>Mod</th><th>Max</th><th>X</th><th>Indep.</th><th>w/ cues</th></tr>
+    ${rows.map((r) => tr(r.label, r.c)).join('')}${rows.length > 1 ? tr('All targets', all, true) : ''}</table></div>`;
+
+  const who = se.student || 'Student';
+  const lines = [`${date.toLocaleDateString()} – /t/ articulation practice`];
+  for (const r of rows) {
+    const c = r.c;
+    lines.push(`${who} produced ${r.label.replace(' – ', ' at the ')} with ${c.ind}% accuracy independently (${c.C}/${c.total}) and ${c.withCues}% accuracy with cues (${c.C + c.cued}/${c.total}; min ${c.MIN}, mod ${c.MOD}, max ${c.MAX}). Incorrect even with cues: ${c.X}.`);
+  }
+  if (rows.length > 1) lines.push(`Overall: ${all.ind}% independent (${all.C}/${all.total}); ${all.withCues}% with cues (${all.C + all.cued}/${all.total}).`);
+  $('noteText').value = lines.join('\n\n');
+
+  // Trial-by-trial marks, grouped by target text in order of first appearance.
+  const byText = [];
+  const seen = {};
+  for (const t of trials) {
+    const key = t.text + '|' + t.pos;
+    if (!seen[key]) { seen[key] = { text: t.text, pos: t.pos, marks: [] }; byText.push(seen[key]); }
+    seen[key].marks.push(t.score);
+  }
+  $('trialList').innerHTML = `<table class="sum">${byText.map((b) =>
+    `<tr><td>${highlightT(b.text, b.pos)}</td><td><div class="marks">${b.marks.map((m) =>
+      `<span class="mark" style="background:${SCORE_INFO[m].color}">${SCORE_INFO[m].short}</span>`).join('')}</div></td></tr>`).join('')}</table>`;
+}
+
+$('sumBack').onclick = () => { if (state.session) { show('therapy'); renderTherapy(); } else show('setup'); };
+$('copyNote').onclick = async () => {
+  const txt = $('noteText').value;
+  try { await navigator.clipboard.writeText(txt); toast('Note copied'); }
+  catch (e) { $('noteText').select(); document.execCommand('copy'); toast('Note copied'); }
+};
+$('csvBtn').onclick = () => {
+  const se = state.session; if (!se || !se.trials.length) { toast('No data yet'); return; }
+  const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+  const rows = [['date','time','student','level','position','target','response']];
+  for (const t of se.trials) {
+    const d = new Date(t.time);
+    rows.push([d.toLocaleDateString(), d.toLocaleTimeString(), se.student, t.level, t.pos, t.text, SCORE_INFO[t.score].label]);
+  }
+  const blob = new Blob([rows.map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `t-sound-${(se.student || 'session').replace(/\W+/g, '_')}-${new Date(se.startedAt).toISOString().slice(0, 10)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('newSession').onclick = () => {
+  if (state.session && state.session.trials.length && !confirm('Clear this session’s data and start over?')) return;
+  state.session = null; save(); fillSetupInputs(); renderSetup(); show('setup');
+};
+
+function fillSetupInputs() {
+  const s = state.settings;
+  $('studentName').value = s.student; $('customTargets').value = s.custom;
+  $('customOnly').checked = s.customOnly; $('soundOn').checked = s.sound;
+}
+
+/* =====================================================================
+   SOUND EFFECTS (synthesized, no files)
+   ===================================================================== */
+const Sfx = {
+  ctx: null, on: true,
+  init() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+  tone(f, dur, type = 'sine', vol = 0.2, f2 = null, delay = 0) {
+    if (!this.on || !this.ctx) return;
+    const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  },
+  noise(dur, vol = 0.3, freq = 1200, delay = 0) {
+    if (!this.on || !this.ctx) return;
+    const c = this.ctx, t = c.currentTime + delay, n = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
+    src.connect(f).connect(g).connect(c.destination); src.start(t);
+  },
+  stretch() { this.tone(180, 0.08, 'triangle', 0.05, 220); },
+  launch() { this.tone(220, 0.35, 'sine', 0.3, 900); this.tone(330, 0.3, 'triangle', 0.12, 1200, 0.05); },
+  pop() { this.tone(500, 0.12, 'square', 0.12, 1400); this.noise(0.1, 0.25, 3000); },
+  bonk() { this.tone(160, 0.15, 'triangle', 0.35, 80); },
+  splat() { this.noise(0.35, 0.5, 700); this.tone(140, 0.25, 'sawtooth', 0.08, 50); },
+  chomp() { this.tone(220, 0.07, 'square', 0.15, 120); this.tone(220, 0.07, 'square', 0.15, 120, 0.15); this.tone(220, 0.07, 'square', 0.15, 120, 0.3); },
+  burp() { this.tone(90, 0.5, 'sawtooth', 0.2, 60); },
+  shatter() { this.noise(0.25, 0.3, 6000); this.tone(1800, 0.1, 'sine', 0.08, 2400); },
+  cheer() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.18, null, i * 0.1)); },
+  blip() { this.tone(660, 0.08, 'sine', 0.12); }
+};
+
+/* =====================================================================
+   THE LAUNCH GAME
+   World units: height is always 600; width follows the screen shape.
+   ===================================================================== */
+const G = {
+  canvas: $('gameCanvas'), ctx: $('gameCanvas').getContext('2d'),
+  running: false, scale: 1, W: 1000, H: 600, ground: 540,
+  anchor: { x: 170, y: 400 },
+  gravity: 0.42, maxPull: 120, power: 0.2
+};
+
+const THEME_DATA = {
+  birds: {
+    ammo: ['🐦','🐤','🐔','🦆','🦃','🐧','🦉','🦜'],
+    critters: ['👾','👽','🤡','🐵','🤖','🦝','🥸'],
+    sky: ['#7fd3ff', '#d6f3ff'], hill: '#8ed46b', grass: '#5fb346', dirt: '#8a5a32',
+    words: ['BONK!','POP!','OOF!','KABOOM!','WHEE!','YIKES!','BOING!']
+  },
+  balls: {
+    ammo: ['⚽','🏀','🎾','🏐','🏈','🎱','🥎'],
+    critters: ['🦆','🧸','🤪','🐸','🥸','🐙','🦄'],
+    sky: ['#b58cff', '#ffd6f5'], hill: '#ff9ed1', grass: '#53c4a0', dirt: '#3c8f75',
+    words: ['CLANG!','POP!','BOINK!','STRIKE!','WHAM!','BAM!']
+  },
+  face: {
+    ammo: ['🥧','🍅','🍝','🍩','🧁','🥚','🍌','🍕','🍦','🥞','🍉','🧀'],
+    sky: ['#ffd1dc', '#fff4c9'], hill: '#ffe08a', grass: '#7ed6a5', dirt: '#5aa57d',
+    words: ['SPLAT!','EWW!','BLEH!','SPLOOSH!','GROSS!','MY NOSE!','YUCK!']
+  },
+  rex: {
+    ammo: ['🌮','🍞','🍅','🌭','🍗','🥪','🍔','🍩','🥓'],
+    sky: ['#ffb36b', '#fff0b3'], hill: '#5fae5b', grass: '#3f8f3c', dirt: '#6b4a2b',
+    words: ['CHOMP!','YUM!','NOM NOM!','GULP!','MUNCH!']
+  }
+};
+const SPLAT_COLORS = { '🥧':'#fff3c4','🍅':'#e8352b','🍝':'#f2b134','🍩':'#d96fa5','🧁':'#f7a8d0','🥚':'#ffd93b',
+  '🍌':'#ffe46b','🍕':'#f06a2b','🍦':'#fffaf0','🥞':'#d9a35a','🍉':'#ff5e78','🧀':'#ffcd3c' };
+const MAT = {
+  wood:  { fill: '#c98a4b', edge: '#8c5a2b', transfer: 0.6 },
+  stone: { fill: '#a3a9b3', edge: '#6c727c', transfer: 0.3 },
+  ice:   { fill: 'rgba(180,228,255,.85)', edge: '#6cb6e0', transfer: 0.75, fragile: true },
+  can:   { fill: '#e4473d', edge: '#a52a22', transfer: 0.95 },
+  crate: { fill: '#d9a44e', edge: '#94692a', transfer: 0.5 }
+};
+
+function emojiFont(px) { return `${px}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; }
+
+function resizeGame() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth, h = window.innerHeight;
+  G.canvas.width = Math.round(w * dpr); G.canvas.height = Math.round(h * dpr);
+  G.scale = h / 600; G.dpr = dpr;
+  G.W = Math.max(800, w / G.scale);
+  // If the screen is very tall/narrow, shrink so the whole scene fits horizontally.
+  if (w / G.scale < 800) { G.scale = w / 800; G.W = 800; }
+  G.H = h / G.scale;
+  G.ground = Math.min(G.H - 50, 560);
+  G.anchor = { x: 160, y: G.ground - 140 };
+}
+window.addEventListener('resize', () => { if (G.running) { resizeGame(); } });
+
+function openGame() {
+  const s = state.settings;
+  Sfx.init();
+  const theme = s.theme === 'mix' ? pick(['birds', 'balls', 'face', 'rex']) : s.theme;
+  $('game').classList.add('active');
+  resizeGame();
+  G.theme = theme; G.T = THEME_DATA[theme];
+  G.shotsLeft = s.shots; G.earned = 0; G.time = 0;
+  G.blocks = []; G.critters = []; G.particles = []; G.texts = []; G.clouds = [];
+  G.proj = null; G.phase = 'aim'; G.settle = 0; G.finished = false;
+  for (let i = 0; i < 5; i++) G.clouds.push({ x: rand(0, G.W), y: rand(30, G.ground * 0.45), s: rand(0.7, 1.4), v: rand(0.1, 0.35) });
+  buildScene();
+  loadProjectile();
+  $('gBanner').classList.remove('show');
+  $('gHint').style.opacity = 1;
+  updateHud();
+  G.running = true; G.last = performance.now(); G.acc = 0;
+  requestAnimationFrame(loop);
+}
+
+function closeGame() {
+  G.running = false;
+  $('game').classList.remove('active');
+  state.session.stars += G.earned; save(); renderTherapy();
+}
+$('gClose').onclick = closeGame;
+$('gBannerBtn').onclick = closeGame;
+
+function updateHud() {
+  const em = G.proj ? G.proj.emoji : G.T.ammo[0];
+  const n = Math.max(0, G.shotsLeft);
+  $('gShots').style.display = n ? '' : 'none';
+  $('gShots').innerHTML = `<span class="em">${em.repeat(n)}</span>`;
+  $('gStars').textContent = state.session.stars + G.earned;
+}
+
+/* ---------- Scene building ---------- */
+function addBlock(cx, bottom, w, h, mat) {
+  const b = { x: cx, y: bottom - h / 2, w, h, mat, rot: 0, vx: 0, vy: 0, vr: 0, dyn: false, dead: false };
+  G.blocks.push(b); return bottom - h;
+}
+function addCritter(x, bottom, emoji, r = 22) {
+  G.critters.push({ x, y: bottom - r, r, emoji: emoji || pick(G.T.critters), alive: true, dyn: false, vy: 0, vx: 0, phase: rand(0, 6) });
+}
+
+function buildScene() {
+  const g = G.ground, right = G.W - 60;
+  G.face = null; G.rex = null;
+  if (G.theme === 'birds') {
+    let x = Math.max(G.W * 0.5, 460);
+    const builders = shuffle([hut, pyramid, tall, hut]);
+    let i = 0;
+    while (x < right - 60 && i < builders.length) {
+      const used = builders[i](x, pick(['wood', 'wood', 'stone', 'ice']));
+      x += used + rand(30, 60); i++;
+    }
+  } else if (G.theme === 'balls') {
+    let x = Math.max(G.W * 0.48, 440);
+    // Crate table with a can pyramid
+    const tableW = 200;
+    if (x + tableW < right) {
+      let top = addBlock(x + 40, g, 70, 70, 'crate');
+      addBlock(x + tableW - 40, g, 70, 70, 'crate');
+      top = addBlock(x + tableW / 2, top, tableW + 20, 18, 'wood');
+      canPyramid(x + tableW / 2, top, 4);
+      x += tableW + 60;
+    }
+    if (x + 150 < right) { canPyramid(x + 75, g, 3); addCritter(x + 75, g - 3 * 48 - 2); x += 190; }
+    if (x + 60 < right) { const top = addBlock(x + 30, g, 50, 50, 'crate'); addCritter(x + 30, addBlock(x + 30, top, 50, 50, 'crate')); x += 90; }
+    if (x + 40 < right) addCritter(x + 20, g);
+  } else if (G.theme === 'face') {
+    const skins = ['#ffd7b5', '#f1c27d', '#c68642', '#8d5524', '#e0ac69', '#b8e986', '#c3b5ff'];
+    G.face = {
+      x: G.W - 230, baseY: g - 300, y: g - 300, rx: 140, ry: 155,
+      skin: pick(skins), shirt: pick(['#3d7bf7', '#f74d6c', '#22b07d', '#ffb21f', '#9b5cf6']),
+      hair: pick(['spiky', 'curly', 'bald', 'bowl', 'mohawk']), hairColor: pick(['#3b2414', '#f2c94c', '#d35400', '#222', '#8e44ad', '#e84393']),
+      glasses: Math.random() < 0.5, stache: Math.random() < 0.4, splats: [], mood: 'happy', moodT: 0, mouth: 0, nom: 0, wobble: 0
+    };
+  } else if (G.theme === 'rex') {
+    G.rex = { x: G.W - 230, baseX: G.W - 230, jaw: 0, mood: 'hungry', moodT: 0, wiggle: 0, eaten: 0 };
+  }
+}
+
+function hut(x, mat) {
+  let bottom = G.ground; const levels = Math.random() < 0.5 ? 2 : 1;
+  for (let l = 0; l < levels; l++) {
+    addBlock(x + 14, bottom, 22, 90, mat);
+    addBlock(x + 106, bottom, 22, 90, mat);
+    bottom = addBlock(x + 60, bottom - 90, 140, 20, mat);
+    addCritter(x + 60, bottom);
+    if (l < levels - 1) bottom = bottom; // next level sits on the plank
+  }
+  return 130;
+}
+function pyramid(x, mat) {
+  const s = 42, rows = 3;
+  for (let r = 0; r < rows; r++) for (let i = 0; i < rows - r; i++)
+    addBlock(x + s / 2 + i * s + r * s / 2, G.ground - r * s, s, s, mat);
+  addCritter(x + s / 2 + (rows - 1) * s / 2, G.ground - rows * s);
+  return rows * s;
+}
+function tall(x, mat) {
+  let b = G.ground;
+  for (let i = 0; i < 3; i++) b = addBlock(x + 18, b, 32, 70, mat);
+  addCritter(x + 18, b);
+  return 40;
+}
+function canPyramid(cx, bottom, rows) {
+  const w = 34, h = 48;
+  for (let r = 0; r < rows; r++) {
+    const n = rows - r;
+    for (let i = 0; i < n; i++) addBlock(cx - (n - 1) * w / 2 + i * w, bottom - r * h, w - 2, h, 'can');
+  }
+  addCritter(cx, bottom - rows * h);
+}
+
+function loadProjectile() {
+  const emoji = pick(G.T.ammo);
+  G.proj = { x: G.anchor.x, y: G.anchor.y, vx: 0, vy: 0, r: 24, rot: 0, emoji, flying: false, done: false, rest: 0, t: 0, hitSomething: false, said: false };
+  G.phase = 'aim'; G.drag = null;
+}
+
+/* ---------- Input ---------- */
+function toWorld(e) {
+  const r = G.canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / G.scale, y: (e.clientY - r.top) / G.scale };
+}
+G.canvas.addEventListener('pointerdown', (e) => {
+  if (!G.running || G.phase !== 'aim') return;
+  G.canvas.setPointerCapture(e.pointerId);
+  const p = toWorld(e);
+  G.drag = { sx: p.x, sy: p.y, x: p.x, y: p.y };
+  Sfx.init();
+});
+G.canvas.addEventListener('pointermove', (e) => {
+  if (!G.drag) return;
+  const p = toWorld(e);
+  const lastLen = Math.hypot(G.drag.x - G.drag.sx, G.drag.y - G.drag.sy);
+  G.drag.x = p.x; G.drag.y = p.y;
+  const len = Math.hypot(p.x - G.drag.sx, p.y - G.drag.sy);
+  if (Math.floor(len / 25) !== Math.floor(lastLen / 25)) Sfx.stretch();
+  positionAim();
+});
+function endDrag() {
+  if (!G.drag) return;
+  positionAim();
+  const pr = G.proj;
+  const dx = G.anchor.x - pr.x, dy = G.anchor.y - pr.y;
+  G.drag = null;
+  if (Math.hypot(dx, dy) < 18) { pr.x = G.anchor.x; pr.y = G.anchor.y; return; } // tiny tug: ignore
+  pr.vx = dx * G.power; pr.vy = dy * G.power; pr.flying = true;
+  G.phase = 'fly'; G.shotsLeft--; Sfx.launch();
+  $('gHint').style.opacity = 0;
+  updateHud();
+}
+G.canvas.addEventListener('pointerup', endDrag);
+G.canvas.addEventListener('pointercancel', endDrag);
+
+function positionAim() {
+  const d = G.drag, pr = G.proj;
+  let dx = d.x - d.sx, dy = d.y - d.sy;
+  const len = Math.hypot(dx, dy);
+  if (len > G.maxPull) { dx *= G.maxPull / len; dy *= G.maxPull / len; }
+  pr.x = G.anchor.x + dx; pr.y = G.anchor.y + dy;
+}
+
+/* ---------- Effects ---------- */
+function burst(x, y, color, n = 14, emoji = null) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), sp = rand(2, 7);
+    G.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: rand(30, 55), max: 55, color, size: rand(4, 9), emoji });
+  }
+}
+function sayWord(x, y, word, color = '#fff') {
+  G.texts.push({ x, y, word, life: 60, color, rot: rand(-0.25, 0.25) });
+}
+function earn(n, x, y) {
+  G.earned += n;
+  for (let i = 0; i < n; i++) G.particles.push({ x, y, vx: rand(-2, 2), vy: rand(-6, -3), life: 50, max: 50, size: 26, emoji: '⭐' });
+  updateHud();
+}
+function popCritter(c) {
+  if (!c.alive) return;
+  c.alive = false;
+  burst(c.x, c.y, pick(['#ffe14d', '#ff6bcb', '#6bffb8', '#fff']), 18);
+  sayWord(c.x, c.y - 30, pick(G.T.words), pick(['#fff', '#ffe14d', '#ff8fd8']));
+  Sfx.pop(); earn(1, c.x, c.y);
+}
+
+/* ---------- Physics ---------- */
+function halfExt(b) {
+  const c = Math.abs(Math.cos(b.rot)), s = Math.abs(Math.sin(b.rot));
+  return { hx: c * b.w / 2 + s * b.h / 2, hy: s * b.w / 2 + c * b.h / 2 };
+}
+function circleBox(cx, cy, r, b) {
+  const e = halfExt(b);
+  const nx = Math.max(b.x - e.hx, Math.min(cx, b.x + e.hx));
+  const ny = Math.max(b.y - e.hy, Math.min(cy, b.y + e.hy));
+  const dx = cx - nx, dy = cy - ny, d2 = dx * dx + dy * dy;
+  if (d2 >= r * r) return null;
+  const d = Math.sqrt(d2) || 0.001;
+  if (d2 === 0) { // center inside box: push out the nearest side
+    const px = e.hx - Math.abs(cx - b.x), py = e.hy - Math.abs(cy - b.y);
+    return px < py ? { nx: Math.sign(cx - b.x) || 1, ny: 0, pen: px + r } : { nx: 0, ny: Math.sign(cy - b.y) || -1, pen: py + r };
+  }
+  return { nx: dx / d, ny: dy / d, pen: r - d };
+}
+function supported(bottom, left, right, self) {
+  if (G.ground - bottom < 3) return true;
+  for (const o of G.blocks) {
+    if (o === self || o.dyn || o.dead) continue;
+    const top = o.y - o.h / 2;
+    const ov = Math.min(right, o.x + o.w / 2) - Math.max(left, o.x - o.w / 2);
+    if (ov > 4 && Math.abs(bottom - top) < 3) return true;
+  }
+  return false;
+}
+function shatter(b) {
+  b.dead = true; burst(b.x, b.y, '#bfe9ff', 16); Sfx.shatter();
+}
+function wake(b, vx, vy) {
+  b.dyn = true; b.vx += vx; b.vy += vy; b.vr += rand(-0.08, 0.08);
+}
+
+function step() {
+  G.time += 1 / 60;
+  const pr = G.proj;
+
+  // Projectile
+  if (pr && pr.flying && !pr.done) {
+    pr.t++;
+    pr.vy += G.gravity; pr.x += pr.vx; pr.y += pr.vy; pr.rot += pr.vx * 0.03;
+    if (pr.y + pr.r > G.ground) {
+      pr.y = G.ground - pr.r;
+      const bounce = G.theme === 'balls' ? 0.65 : 0.4;
+      if (Math.abs(pr.vy) > 3) { Sfx.bonk(); if (G.theme === 'face' || G.theme === 'rex') { burst(pr.x, pr.y, SPLAT_COLORS[pr.emoji] || '#c96', 8); } }
+      pr.vy *= -bounce; pr.vx *= 0.8;
+    }
+    // Blocks
+    for (const b of G.blocks) {
+      if (b.dead) continue;
+      const hit = circleBox(pr.x, pr.y, pr.r, b);
+      if (!hit) continue;
+      const sp = Math.hypot(pr.vx, pr.vy), m = MAT[b.mat];
+      if (m.fragile && sp > 8) { shatter(b); pr.vx *= 0.8; pr.vy *= 0.8; continue; }
+      wake(b, pr.vx * m.transfer, pr.vy * m.transfer * 0.5 - 1);
+      pr.x += hit.nx * hit.pen; pr.y += hit.ny * hit.pen;
+      const vn = pr.vx * hit.nx + pr.vy * hit.ny;
+      if (vn < 0) { pr.vx -= 1.4 * vn * hit.nx; pr.vy -= 1.4 * vn * hit.ny; }
+      pr.vx *= 0.7; pr.vy *= 0.7;
+      if (sp > 4) { Sfx.bonk(); if (!pr.said) { sayWord(pr.x, pr.y - 30, pick(G.T.words)); pr.said = true; } }
+    }
+    // Critters
+    for (const c of G.critters) if (c.alive && Math.hypot(c.x - pr.x, c.y - pr.y) < c.r + pr.r) { popCritter(c); pr.vx *= 0.85; }
+    // Face / Rex
+    if (G.face) faceHit(pr);
+    if (G.rex) rexHit(pr);
+    // Done?
+    const speed = Math.hypot(pr.vx, pr.vy);
+    if (speed < 0.6 && pr.y + pr.r >= G.ground - 1) pr.rest++; else pr.rest = 0;
+    if (pr.rest > 25 || pr.x > G.W + 120 || pr.x < -120 || pr.t > 60 * 7) pr.done = true;
+  }
+
+  // Static support check
+  for (const b of G.blocks) {
+    if (b.dead || b.dyn) continue;
+    if (!supported(b.y + b.h / 2, b.x - b.w / 2, b.x + b.w / 2, b)) wake(b, 0, 0);
+  }
+  // Dynamic blocks
+  for (const b of G.blocks) {
+    if (b.dead || !b.dyn) continue;
+    b.vy += G.gravity; b.x += b.vx; b.y += b.vy; b.rot += b.vr;
+    let e = halfExt(b);
+    if (b.y + e.hy > G.ground) {
+      b.y = G.ground - e.hy;
+      if (MAT[b.mat].fragile && b.vy > 7) { shatter(b); continue; }
+      b.vy *= -0.25; b.vx *= 0.8; b.vr *= 0.7;
+      if (Math.abs(b.vy) < 0.8) b.vy = 0;
+      const target = Math.round(b.rot / (Math.PI / 2)) * (Math.PI / 2);
+      b.rot += (target - b.rot) * 0.2;
+      e = halfExt(b); b.y = G.ground - e.hy;
+    }
+    // Knock static blocks
+    for (const o of G.blocks) {
+      if (o === b || o.dead) continue;
+      const oe = halfExt(o);
+      const px = (e.hx + oe.hx) - Math.abs(b.x - o.x), py = (e.hy + oe.hy) - Math.abs(b.y - o.y);
+      if (px <= 0 || py <= 0) continue;
+      const sp = Math.hypot(b.vx, b.vy);
+      if (!o.dyn && sp > 2.5) {
+        if (MAT[o.mat].fragile && sp > 5) { shatter(o); continue; }
+        wake(o, b.vx * 0.6 * MAT[o.mat].transfer / 0.6, b.vy * 0.3); b.vx *= 0.5; b.vy *= 0.5;
+      } else if (py < px) {
+        if (b.y < o.y) { b.y -= py; if (b.vy > 0) b.vy = 0; b.vx *= 0.9; b.vr *= 0.8; }
+        else { b.y += py; if (b.vy < 0) b.vy = 0; }
+      } else {
+        b.x += b.x < o.x ? -px : px; b.vx *= -0.3;
+      }
+    }
+    if (b.x > G.W + 300 || b.x < -300) b.dead = true;
+  }
+  // Critters
+  for (const c of G.critters) {
+    if (!c.alive) continue;
+    if (!c.dyn) {
+      if (!supported(c.y + c.r, c.x - c.r * 0.6, c.x + c.r * 0.6, null)) c.dyn = true;
+    }
+    if (c.dyn) {
+      c.vy += G.gravity; c.y += c.vy; c.x += c.vx;
+      if (c.y + c.r >= G.ground) { if (c.vy > 2.5) popCritter(c); else { c.y = G.ground - c.r; c.vy = 0; c.dyn = false; } }
+      else for (const b of G.blocks) {
+        if (b.dead || b.dyn) continue;
+        const top = b.y - b.h / 2;
+        if (Math.abs(c.x - b.x) < b.w / 2 && c.y + c.r > top && c.y < b.y && c.vy > 0) {
+          if (c.vy > 6) popCritter(c); else { c.y = top - c.r; c.vy = 0; c.dyn = false; }
+          break;
+        }
+      }
+    }
+    for (const b of G.blocks) {
+      if (!c.alive || b.dead || !b.dyn) continue;
+      if (Math.hypot(b.vx, b.vy) > 1.5 && circleBox(c.x, c.y, c.r, b)) popCritter(c);
+    }
+  }
+  // Particles & texts
+  for (const p of G.particles) { p.vy += 0.25; p.x += p.vx; p.y += p.vy; p.life--; }
+  G.particles = G.particles.filter((p) => p.life > 0);
+  for (const t of G.texts) { t.y -= 0.8; t.life--; }
+  G.texts = G.texts.filter((t) => t.life > 0);
+  for (const c of G.clouds) { c.x += c.v; if (c.x > G.W + 120) c.x = -120; }
+
+  if (G.face) faceStep();
+  if (G.rex) rexStep();
+
+  // Shot flow
+  if (G.phase === 'fly' && pr.done) { G.phase = 'settle'; G.settle = 0; }
+  if (G.phase === 'settle') {
+    G.settle++;
+    const anyMoving = G.blocks.some((b) => !b.dead && b.dyn && (Math.abs(b.vx) > 0.3 || Math.abs(b.vy) > 0.3));
+    if ((G.settle > 50 && !anyMoving) || G.settle > 180) {
+      const allClear = G.critters.length && G.critters.every((c) => !c.alive);
+      if (G.shotsLeft > 0 && !allClear) { loadProjectile(); updateHud(); }
+      else finishGame(allClear);
+    }
+  }
+}
+
+function finishGame(allClear) {
+  if (G.finished) return;
+  G.finished = true; G.phase = 'done';
+  if (allClear) earn(3, G.W / 2, G.H / 2);
+  if (G.earned === 0) earn(1, G.W / 2, G.H / 2); // every turn earns at least one star
+  Sfx.cheer();
+  const titles = allClear ? ['ALL CLEAR!', 'TOTAL WIPEOUT!'] :
+    G.theme === 'face' ? ['WHAT A MESS!', 'SPLAT-TASTIC!'] :
+    G.theme === 'rex' ? ['T-REX IS FULL!', 'YUM YUM!'] : ['AWESOME!', 'NICE SHOT!', 'SO SILLY!'];
+  $('gBannerTitle').textContent = pick(titles);
+  $('gBannerStars').textContent = '⭐'.repeat(Math.min(G.earned, 10)) + ` +${G.earned}`;
+  setTimeout(() => { if (G.running) $('gBanner').classList.add('show'); }, 500);
+}
+
+/* ---------- Silly face ---------- */
+function faceStep() {
+  const f = G.face;
+  f.y = f.baseY + Math.sin(G.time * 1.1) * 35;
+  const wantOpen = f.mood === 'nom' ? 0 : (Math.sin(G.time * 1.7) > -0.2 ? 1 : 0);
+  f.mouth += (wantOpen - f.mouth) * 0.15;
+  if (f.moodT > 0) { f.moodT--; if (f.moodT === 0) f.mood = 'happy'; }
+  f.wobble *= 0.9;
+}
+function faceHit(pr) {
+  const f = G.face;
+  const mx = f.x, my = f.y + 78;
+  if (f.mouth > 0.6 && Math.hypot(pr.x - mx, pr.y - my) < 48) {
+    pr.done = true; pr.flying = false; pr.x = -999;
+    f.mood = 'nom'; f.moodT = 90; f.wobble = 1;
+    sayWord(mx, my - 120, pick(['NOM NOM!', 'YUMMY!', 'GULP!']), '#ffe14d'); Sfx.chomp(); earn(2, mx, my);
+    return;
+  }
+  const dx = (pr.x - f.x) / (f.rx + pr.r * 0.5), dy = (pr.y - f.y) / (f.ry + pr.r * 0.5);
+  if (dx * dx + dy * dy < 1) {
+    pr.done = true; pr.flying = false;
+    const relx = pr.x - f.x, rely = pr.y - f.y;
+    f.splats.push({ x: relx, y: rely, color: SPLAT_COLORS[pr.emoji] || '#f5a', emoji: pr.emoji, seed: Math.random() * 1000, rot: rand(-0.6, 0.6) });
+    pr.x = -999;
+    f.mood = 'splat'; f.moodT = 80; f.wobble = 1;
+    const nearNose = Math.hypot(relx, rely - 15) < 35;
+    sayWord(f.x + relx, f.y + rely - 50, nearNose ? 'MY NOSE!' : pick(G.T.words), '#fff');
+    burst(f.x + relx, f.y + rely, SPLAT_COLORS[pr.emoji] || '#f5a', 16);
+    Sfx.splat(); earn(1, f.x + relx, f.y + rely);
+  }
+}
+function blob(ctx, x, y, r, seed, color) {
+  ctx.fillStyle = color; ctx.beginPath();
+  const n = 9;
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * Math.PI * 2, rr = r * (0.75 + 0.35 * Math.abs(Math.sin(seed + i * 2.3)));
+    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 4; i++) { // drips
+    const a = seed + i * 1.7, dx = Math.cos(a) * r * 0.6;
+    ctx.beginPath(); ctx.ellipse(x + dx, y + r * 0.7 + i * 3, 5, 10 + (i * 5) % 12, 0, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function drawFace(ctx) {
+  const f = G.face, x = f.x + Math.sin(G.time * 30) * 6 * f.wobble, y = f.y;
+  const pr = G.proj;
+  // Body
+  ctx.fillStyle = f.shirt;
+  ctx.beginPath(); ctx.roundRect(x - 175, y + 135, 350, G.ground - (y + 135) + 10, [90, 90, 0, 0]); ctx.fill();
+  ctx.fillStyle = f.skin; ctx.fillRect(x - 40, y + 110, 80, 50);
+  // Ears
+  ctx.beginPath(); ctx.ellipse(x - f.rx, y + 5, 26, 36, 0, 0, Math.PI * 2); ctx.ellipse(x + f.rx, y + 5, 26, 36, 0, 0, Math.PI * 2); ctx.fill();
+  // Hair (behind)
+  ctx.fillStyle = f.hairColor;
+  if (f.hair === 'curly') for (let i = 0; i < 11; i++) { const a = Math.PI + (i / 10) * Math.PI; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 140, y - 20 + Math.sin(a) * 150, 42, 0, Math.PI * 2); ctx.fill(); }
+  // Head
+  ctx.fillStyle = f.skin; ctx.beginPath(); ctx.ellipse(x, y, f.rx, f.ry, 0, 0, Math.PI * 2); ctx.fill();
+  // Hair (front)
+  ctx.fillStyle = f.hairColor;
+  if (f.hair === 'spiky') { ctx.beginPath(); ctx.moveTo(x - 130, y - 70); for (let i = 0; i <= 8; i++) { ctx.lineTo(x - 130 + i * 32.5 - 16, y - 190 + (i % 2) * 10); ctx.lineTo(x - 130 + i * 32.5, y - 120); } ctx.lineTo(x + 130, y - 70); ctx.quadraticCurveTo(x, y - 140, x - 130, y - 70); ctx.fill(); }
+  else if (f.hair === 'bowl') { ctx.beginPath(); ctx.ellipse(x, y - 70, 150, 95, 0, Math.PI, 0); ctx.lineTo(x + 150, y - 50); ctx.lineTo(x - 150, y - 50); ctx.fill(); }
+  else if (f.hair === 'mohawk') { ctx.beginPath(); ctx.moveTo(x - 30, y - 140); for (let i = 0; i < 5; i++) { ctx.lineTo(x - 30 + i * 15 + 7, y - 230 + Math.abs(i - 2) * 15); ctx.lineTo(x - 30 + i * 15 + 15, y - 150); } ctx.lineTo(x + 30, y - 140); ctx.fill(); }
+  else if (f.hair === 'curly') { for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(x - 105 + i * 35, y - 135 + Math.abs(i - 3) * 8, 30, 0, Math.PI * 2); ctx.fill(); } }
+  else { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(x - 50, y - 110, 30, 14, -0.4, 0, Math.PI * 2); ctx.fill(); }
+  // Eyes
+  const ex = [x - 55, x + 55], ey = y - 30;
+  ctx.lineCap = 'round';
+  for (const e of ex) {
+    if (f.mood === 'splat') {
+      ctx.strokeStyle = '#2b2350'; ctx.lineWidth = 7;
+      const d = e < x ? 1 : -1;
+      ctx.beginPath(); ctx.moveTo(e - 18 * d, ey - 14); ctx.lineTo(e + 14 * d, ey); ctx.lineTo(e - 18 * d, ey + 14); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(e, ey, 30, 34, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#2b2350'; ctx.lineWidth = 3; ctx.stroke();
+      let lx = 0, ly = 0;
+      if (pr && pr.x > -500) { const a = Math.atan2(pr.y - ey, pr.x - e); lx = Math.cos(a) * 13; ly = Math.sin(a) * 15; }
+      ctx.fillStyle = '#2b2350'; ctx.beginPath(); ctx.arc(e + lx, ey + ly, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(e + lx - 4, ey + ly - 5, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // Brows
+  ctx.strokeStyle = f.hair === 'bald' ? '#5a3b22' : f.hairColor; ctx.lineWidth = 9;
+  const lift = f.mood === 'splat' ? 12 : f.mood === 'nom' ? -6 : 0;
+  ctx.beginPath(); ctx.moveTo(x - 85, ey - 50 + lift); ctx.lineTo(x - 30, ey - 58 - lift); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 85, ey - 50 + lift); ctx.lineTo(x + 30, ey - 58 - lift); ctx.stroke();
+  // Glasses
+  if (f.glasses) { ctx.strokeStyle = '#2b2350'; ctx.lineWidth = 6; for (const e of ex) { ctx.beginPath(); ctx.arc(e, ey, 42, 0, Math.PI * 2); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(x - 13, ey); ctx.lineTo(x + 13, ey); ctx.stroke(); }
+  // Nose
+  ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(x, y + 18, 22, 28, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = f.skin; ctx.beginPath(); ctx.ellipse(x - 2, y + 14, 20, 25, 0, 0, Math.PI * 2); ctx.fill();
+  // Cheeks
+  ctx.fillStyle = 'rgba(255,90,120,.35)';
+  const cheek = f.mood === 'nom' ? 38 : 22;
+  ctx.beginPath(); ctx.arc(x - 92, y + 45, cheek, 0, Math.PI * 2); ctx.arc(x + 92, y + 45, cheek, 0, Math.PI * 2); ctx.fill();
+  // Mouth
+  const my = y + 78;
+  if (f.mood === 'nom') {
+    ctx.strokeStyle = '#7a1f2b'; ctx.lineWidth = 7; ctx.beginPath();
+    for (let i = 0; i <= 6; i++) ctx.lineTo(x - 36 + i * 12, my + Math.sin(G.time * 25 + i) * 6);
+    ctx.stroke();
+  } else if (f.mood === 'splat') {
+    ctx.fillStyle = '#7a1f2b'; ctx.beginPath(); ctx.ellipse(x, my, 28, 16, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff7b9c'; ctx.beginPath(); ctx.ellipse(x + 10, my + 14, 14, 18, 0.3, 0, Math.PI * 2); ctx.fill();
+  } else if (f.mouth > 0.15) {
+    const h = 8 + 34 * f.mouth;
+    ctx.fillStyle = '#7a1f2b'; ctx.beginPath(); ctx.ellipse(x, my, 50, h, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - 30, my - h + 2, 60, Math.min(12, h * 0.4));
+    ctx.fillStyle = '#ff7b9c'; ctx.beginPath(); ctx.ellipse(x, my + h * 0.55, 30, h * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.strokeStyle = '#7a1f2b'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(x, my - 20, 40, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  }
+  // Mustache
+  if (f.stache) {
+    ctx.fillStyle = f.hair === 'bald' ? '#5a3b22' : f.hairColor;
+    ctx.beginPath(); ctx.ellipse(x - 26, y + 48, 30, 12, 0.25, 0, Math.PI * 2); ctx.ellipse(x + 26, y + 48, 30, 12, -0.25, 0, Math.PI * 2); ctx.fill();
+  }
+  // Splats
+  for (const s of f.splats) {
+    blob(ctx, x + s.x, y + s.y, 34, s.seed, s.color);
+    ctx.save(); ctx.translate(x + s.x, y + s.y); ctx.rotate(s.rot); ctx.font = emojiFont(30); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.emoji, 0, 0); ctx.restore();
+  }
+}
+
+/* ---------- T-Rex ---------- */
+function rexStep() {
+  const r = G.rex;
+  r.x = r.baseX + Math.sin(G.time * 0.8) * 25;
+  const wantOpen = r.mood === 'chomp' ? 0 : (Math.sin(G.time * 2) > -0.3 ? 1 : 0.1);
+  r.jaw += (wantOpen * 0.55 - r.jaw) * 0.15;
+  if (r.moodT > 0) { r.moodT--; if (r.moodT === 0) { if (r.mood === 'chomp' && Math.random() < 0.5) { sayWord(rexHead().x, rexHead().y - 80, 'BUUURP!', '#ffe14d'); Sfx.burp(); } r.mood = 'hungry'; } }
+  r.wiggle *= 0.92;
+}
+function rexHead() { const r = G.rex; return { x: r.x - 110, y: G.ground - 300 + Math.sin(G.time * 3) * 6 }; }
+function rexHit(pr) {
+  const r = G.rex, h = rexHead();
+  const mouth = { x: h.x - 75, y: h.y + 40 };
+  if (r.jaw > 0.3 && Math.hypot(pr.x - mouth.x, pr.y - mouth.y) < 52) {
+    pr.done = true; pr.flying = false; pr.x = -999;
+    r.mood = 'chomp'; r.moodT = 70; r.wiggle = 1; r.eaten++;
+    sayWord(mouth.x, mouth.y - 90, pick(G.T.words), '#ffe14d'); Sfx.chomp(); earn(2, mouth.x, mouth.y);
+    burst(mouth.x, mouth.y, '#ffd56b', 10);
+    return;
+  }
+  const inHead = Math.hypot(pr.x - (h.x - 10), pr.y - h.y) < 80 + pr.r * 0.5;
+  const bx = (pr.x - r.x) / 130, by = (pr.y - (G.ground - 160)) / 110;
+  if (inHead || bx * bx + by * by < 1) {
+    pr.vx = -Math.abs(pr.vx) * 0.5 - 2; pr.vy = Math.min(pr.vy, 0) * 0.5 - 2;
+    pr.x -= 8;
+    if (!pr.hitSomething) {
+      pr.hitSomething = true; r.mood = 'hey'; r.moodT = 50; r.wiggle = 1;
+      sayWord(pr.x, pr.y - 40, pick(['HEY!', 'RAWR!', 'IN MY MOUTH!', 'MISSED ME!']), '#fff'); Sfx.bonk(); earn(1, pr.x, pr.y);
+    }
+  }
+}
+function drawRex(ctx) {
+  const r = G.rex, g = G.ground, x = r.x + Math.sin(G.time * 25) * 4 * r.wiggle, h = rexHead();
+  h.x += x - r.x;
+  const green = '#4caf50', dark = '#2e7d32', belly = '#c5e1a5';
+  ctx.lineJoin = 'round';
+  // Tail
+  ctx.fillStyle = green; ctx.beginPath(); ctx.moveTo(x + 60, g - 210); ctx.quadraticCurveTo(x + 220, g - 170 + Math.sin(G.time * 3) * 15, x + 300, g - 90); ctx.quadraticCurveTo(x + 180, g - 100, x + 60, g - 110); ctx.fill();
+  // Legs
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.roundRect(x - 60, g - 110, 50, 110, 18); ctx.roundRect(x + 20, g - 110, 50, 110, 18); ctx.fill();
+  ctx.fillStyle = '#fff'; for (const lx of [x - 60, x + 20]) for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(lx + 4 + i * 16, g); ctx.lineTo(lx + 10 + i * 16, g - 12); ctx.lineTo(lx + 16 + i * 16, g); ctx.fill(); }
+  // Body
+  ctx.fillStyle = green; ctx.beginPath(); ctx.ellipse(x, g - 160, 120, 100, -0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(x - 40, g - 140, 60, 75, -0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = dark; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 20 + i * 22, g - 220 + i * 18, 9, 0, Math.PI * 2); ctx.fill(); }
+  // Neck
+  ctx.fillStyle = green; ctx.beginPath(); ctx.moveTo(x - 90, g - 220); ctx.lineTo(h.x - 10, h.y + 20); ctx.lineTo(h.x + 60, h.y - 10); ctx.lineTo(x + 10, g - 240); ctx.fill();
+  // Tiny arms (waving)
+  const wave = Math.sin(G.time * 8) * 0.5;
+  ctx.strokeStyle = green; ctx.lineWidth = 16; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 85, g - 185); ctx.lineTo(x - 115, g - 175 + wave * 20); ctx.lineTo(x - 125, g - 195 + wave * 25); ctx.stroke();
+  // Bib with a T
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(h.x + 10, h.y + 55); ctx.lineTo(h.x + 70, h.y + 45); ctx.lineTo(h.x + 50, h.y + 130); ctx.lineTo(h.x - 5, h.y + 120); ctx.fill();
+  ctx.fillStyle = '#ff7a59'; ctx.font = 'bold 40px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('T', h.x + 32, h.y + 90);
+  // Mouth cavity, then the lower jaw (rotates down to open)
+  if (r.jaw > 0.05) {
+    ctx.fillStyle = '#7a1f2b'; ctx.beginPath(); ctx.moveTo(h.x + 40, h.y + 15); ctx.lineTo(h.x - 115, h.y + 15);
+    ctx.lineTo(h.x + 40 - 150 * Math.cos(r.jaw), h.y + 15 + 150 * Math.sin(r.jaw)); ctx.fill();
+  }
+  ctx.save(); ctx.translate(h.x + 40, h.y + 15); ctx.rotate(-r.jaw);
+  ctx.fillStyle = green; ctx.beginPath(); ctx.roundRect(-150, 0, 165, 38, [0, 0, 26, 30]); ctx.fill();
+  ctx.fillStyle = '#ff8a9a'; ctx.beginPath(); ctx.roundRect(-140, 0, 140, 14, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-140 + i * 22, 2); ctx.lineTo(-131 + i * 22, -14); ctx.lineTo(-122 + i * 22, 2); ctx.fill(); }
+  ctx.restore();
+  // Upper head
+  ctx.fillStyle = green; ctx.beginPath(); ctx.roundRect(h.x - 120, h.y - 60, 200, 78, [40, 50, 10, 30]); ctx.fill();
+  ctx.fillStyle = '#fff'; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(h.x - 112 + i * 22, h.y + 16); ctx.lineTo(h.x - 103 + i * 22, h.y + 32); ctx.lineTo(h.x - 94 + i * 22, h.y + 16); ctx.fill(); }
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(h.x - 100, h.y - 30, 5, 0, Math.PI * 2); ctx.fill();
+  // Eye
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(h.x + 10, h.y - 30, 20, 0, Math.PI * 2); ctx.fill();
+  if (r.mood === 'chomp') { ctx.strokeStyle = '#2b2350'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(h.x + 10, h.y - 25, 11, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+  else {
+    const pr = G.proj; let lx = -6, ly = 0;
+    if (pr && pr.x > -500) { const a = Math.atan2(pr.y - (h.y - 30), pr.x - (h.x + 10)); lx = Math.cos(a) * 8; ly = Math.sin(a) * 8; }
+    ctx.fillStyle = '#2b2350'; ctx.beginPath(); ctx.arc(h.x + 10 + lx, h.y - 30 + ly, 9, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = dark; ctx.lineWidth = 7; ctx.beginPath();
+  if (r.mood === 'hey') { ctx.moveTo(h.x - 12, h.y - 62); ctx.lineTo(h.x + 30, h.y - 50); } else { ctx.moveTo(h.x - 12, h.y - 55); ctx.lineTo(h.x + 30, h.y - 58); }
+  ctx.stroke();
+  // Hunger hint
+  if (r.mood === 'hungry' && G.phase === 'aim') {
+    ctx.font = emojiFont(28); ctx.textAlign = 'center'; ctx.fillText('😋', h.x - 40, h.y - 95 + Math.sin(G.time * 4) * 5);
+  }
+}
+
+/* ---------- Drawing ---------- */
+function drawBackground(ctx) {
+  const T = G.T, W = G.W, H = G.H, g = G.ground;
+  const sky = ctx.createLinearGradient(0, 0, 0, g);
+  sky.addColorStop(0, T.sky[0]); sky.addColorStop(1, T.sky[1]);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  if (G.theme === 'balls') { // carnival stripes
+    ctx.fillStyle = 'rgba(255,255,255,.12)';
+    for (let i = -2; i < W / 60 + 2; i++) { ctx.beginPath(); ctx.moveTo(i * 120, 0); ctx.lineTo(i * 120 + 60, 0); ctx.lineTo(i * 120 - 140, g); ctx.lineTo(i * 120 - 200, g); ctx.fill(); }
+  }
+  if (G.theme === 'face') { // polka dots
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    for (let yy = 30; yy < g; yy += 70) for (let xx = (yy / 70 % 2) * 35 + 20; xx < W; xx += 70) { ctx.beginPath(); ctx.arc(xx, yy, 10, 0, Math.PI * 2); ctx.fill(); }
+  }
+  // Sun
+  ctx.fillStyle = 'rgba(255,240,120,.95)'; ctx.beginPath(); ctx.arc(W * 0.42, 90, 42, 0, Math.PI * 2); ctx.fill();
+  // Clouds
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  for (const c of G.clouds) { ctx.beginPath(); ctx.arc(c.x, c.y, 26 * c.s, 0, Math.PI * 2); ctx.arc(c.x + 28 * c.s, c.y - 12 * c.s, 32 * c.s, 0, Math.PI * 2); ctx.arc(c.x + 60 * c.s, c.y, 24 * c.s, 0, Math.PI * 2); ctx.fill(); }
+  // Hills
+  ctx.fillStyle = T.hill;
+  ctx.beginPath(); ctx.moveTo(0, g);
+  for (let xx = 0; xx <= W; xx += 20) ctx.lineTo(xx, g - 70 - Math.sin(xx / 140) * 35 - Math.sin(xx / 60) * 10);
+  ctx.lineTo(W, g); ctx.fill();
+  if (G.theme === 'rex') { // palm trees and a volcano
+    ctx.fillStyle = '#8d6e63'; ctx.beginPath(); ctx.moveTo(W * 0.55, g - 60); ctx.lineTo(W * 0.62, g - 220); ctx.lineTo(W * 0.69, g - 60); ctx.fill();
+    ctx.fillStyle = '#ff7043'; ctx.beginPath(); ctx.ellipse(W * 0.62, g - 222, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+    for (const px of [W * 0.33, W * 0.47]) {
+      ctx.strokeStyle = '#8d6e63'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(px, g); ctx.quadraticCurveTo(px + 20, g - 100, px + 5, g - 190); ctx.stroke();
+      ctx.fillStyle = '#2e7d32';
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.6; ctx.beginPath(); ctx.ellipse(px + 5 + Math.cos(a) * 45, g - 190 + Math.sin(a) * 25 + 15, 50, 12, a, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+  // Ground
+  ctx.fillStyle = T.dirt; ctx.fillRect(0, g, W, H - g + 10);
+  ctx.fillStyle = T.grass; ctx.fillRect(0, g, W, 14);
+}
+
+function drawSlingshot(ctx, front) {
+  const a = G.anchor, g = G.ground, pr = G.proj;
+  const lx = a.x - 22, rx = a.x + 22, ty = a.y + 6;
+  if (!front) {
+    ctx.strokeStyle = '#7a4a22'; ctx.lineWidth = 18; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a.x, g); ctx.lineTo(a.x, a.y + 70); ctx.lineTo(rx, ty); ctx.stroke();
+    if (pr && G.phase === 'aim') { ctx.strokeStyle = '#5a2e14'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(rx, ty); ctx.lineTo(pr.x, pr.y); ctx.stroke(); }
+  } else {
+    ctx.strokeStyle = '#8c5a2b'; ctx.lineWidth = 18; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y + 70); ctx.lineTo(lx, ty); ctx.stroke();
+    if (pr && G.phase === 'aim') { ctx.strokeStyle = '#5a2e14'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(lx, ty); ctx.lineTo(pr.x, pr.y); ctx.stroke(); }
+  }
+}
+
+function drawTrajectory(ctx) {
+  if (!G.drag || G.phase !== 'aim') return;
+  const pr = G.proj;
+  let x = pr.x, y = pr.y, vx = (G.anchor.x - pr.x) * G.power, vy = (G.anchor.y - pr.y) * G.power;
+  if (Math.hypot(vx, vy) < 3) return;
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  for (let i = 0; i < 40; i++) {
+    for (let k = 0; k < 2; k++) { vy += G.gravity; x += vx; y += vy; }
+    if (y > G.ground) break;
+    ctx.beginPath(); ctx.arc(x, y, Math.max(2, 6 - i * 0.12), 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawBlock(ctx, b) {
+  const m = MAT[b.mat];
+  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+  ctx.fillStyle = m.fill; ctx.strokeStyle = m.edge; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, b.mat === 'can' ? 6 : 4); ctx.fill(); ctx.stroke();
+  if (b.mat === 'wood' || b.mat === 'crate') {
+    ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 2;
+    if (b.mat === 'crate') { ctx.beginPath(); ctx.moveTo(-b.w / 2, -b.h / 2); ctx.lineTo(b.w / 2, b.h / 2); ctx.moveTo(b.w / 2, -b.h / 2); ctx.lineTo(-b.w / 2, b.h / 2); ctx.stroke(); }
+    else { const horiz = b.w > b.h; ctx.beginPath(); for (let i = 1; i < 3; i++) { if (horiz) { ctx.moveTo(-b.w / 2 + 6, -b.h / 2 + i * b.h / 3); ctx.lineTo(b.w / 2 - 6, -b.h / 2 + i * b.h / 3); } else { ctx.moveTo(-b.w / 2 + i * b.w / 3, -b.h / 2 + 6); ctx.lineTo(-b.w / 2 + i * b.w / 3, b.h / 2 - 6); } } ctx.stroke(); }
+  } else if (b.mat === 'stone') {
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(-b.w / 4 + i * b.w / 4, (i % 2 ? -1 : 1) * b.h / 5, 3, 0, Math.PI * 2); ctx.fill(); }
+  } else if (b.mat === 'ice') {
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-b.w / 2 + 5, -b.h / 2 + 12); ctx.lineTo(-b.w / 2 + 12, -b.h / 2 + 5); ctx.stroke();
+  } else if (b.mat === 'can') {
+    ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-b.w / 2 + 2, -b.h / 2 + 3, b.w - 4, 5); ctx.fillRect(-b.w / 2 + 2, b.h / 2 - 8, b.w - 4, 5);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('T', 0, 1);
+  }
+  ctx.restore();
+}
+
+function draw() {
+  const ctx = G.ctx;
+  ctx.setTransform(G.scale * G.dpr, 0, 0, G.scale * G.dpr, 0, 0);
+  drawBackground(ctx);
+  drawSlingshot(ctx, false);
+  for (const b of G.blocks) if (!b.dead) drawBlock(ctx, b);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const c of G.critters) {
+    if (!c.alive) continue;
+    const wob = Math.sin(G.time * 3 + c.phase) * 0.12;
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(wob); ctx.font = emojiFont(c.r * 2); ctx.fillText(c.emoji, 0, 2); ctx.restore();
+  }
+  if (G.face) drawFace(ctx);
+  if (G.rex) drawRex(ctx);
+  drawTrajectory(ctx);
+  const pr = G.proj;
+  if (pr && pr.x > -500 && !(pr.done && G.phase !== 'fly' && (G.theme === 'face' || G.theme === 'rex') && pr.x < 0)) {
+    ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(pr.rot);
+    const squish = G.drag ? 1 + Math.min(0.25, Math.hypot(G.drag.x - G.drag.sx, G.drag.y - G.drag.sy) / 500) : 1;
+    ctx.scale(squish, 1 / squish);
+    ctx.font = emojiFont(pr.r * 2); ctx.fillText(pr.emoji, 0, 2); ctx.restore();
+  }
+  drawSlingshot(ctx, true);
+  for (const p of G.particles) {
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    if (p.emoji) { ctx.font = emojiFont(p.size); ctx.fillText(p.emoji, p.x, p.y); }
+    else { ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  for (const t of G.texts) {
+    ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.rot);
+    const s = 1 + Math.max(0, (t.life - 50) / 10) * 0.6;
+    ctx.scale(s, s); ctx.globalAlpha = Math.min(1, t.life / 20);
+    ctx.font = '900 36px system-ui, sans-serif'; ctx.lineWidth = 8; ctx.strokeStyle = '#2b2350'; ctx.strokeText(t.word, 0, 0);
+    ctx.fillStyle = t.color; ctx.fillText(t.word, 0, 0); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function loop(now) {
+  if (!G.running) return;
+  G.acc += Math.min(100, now - G.last); G.last = now;
+  while (G.acc >= 1000 / 60) { step(); G.acc -= 1000 / 60; }
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+load();
+Sfx.on = state.settings.sound;
+fillSetupInputs();
+renderSetup();
+</script>
+</body>
+</html>

@@ -46,3 +46,24 @@ edition instead; imported text is saved to the browser's local storage, and
 Your position is saved automatically as you read (in the browser's local
 storage) and offered as "Continue reading" on the home screen — no explicit
 save step needed.
+
+## T-Sound Launcher (speech therapy game)
+
+`public/t-sound-launcher/index.html` is a separate, self-contained game for
+/t/ articulation practice. Open the file directly in a browser (no build
+needed), or visit `/t-sound-launcher/` when the site runs with `npm run dev`
+or from `dist/`.
+
+- **Setup:** choose word, phrase, and/or sentence level; initial, medial,
+  and/or final /t/; the launch theme; when a launch is earned; shots per
+  launch; and trials per target. You can also add your own targets.
+- **Scoring:** Correct, Min cues, Mod cues, Max cues, Incorrect, with undo,
+  a live tally, independent and cued accuracy percentages, and a session
+  summary that writes a note you can copy and exports a CSV.
+- **Elicitation techniques:** tap the yellow button to expand placement,
+  cueing, shaping, minimal pairs, and position- and level-specific tips.
+- **Reinforcer:** a slingshot game with four silly themes: birds vs. block
+  monsters, balls vs. can towers, food at a silly face, and tacos for a T-Rex.
+
+The session autosaves to the browser's local storage, so a refresh doesn't
+lose data.
