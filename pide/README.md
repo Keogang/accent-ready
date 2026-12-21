@@ -37,6 +37,12 @@ needs no install, build, or internet connection.
 
 Refusals ("No quiero agua") show a red "no" sign over the picture.
 
+3. **¿Qué premio quieres?** The child picks the prize for the session:
+   🏎️ race cars, 🔵 marbles into a cup, ⚽ balls down the hill, or 🎯 the
+   marble slingshot (or 🎲 ¡Sorpresa! for a mix). Tapping a prize starts the
+   session, and every success plays that prize. The chosen prize shows next
+   to the star count; the ⬅️ button goes back to pick a new type and prize.
+
 To add or change requests, edit the `LEVELS` list near the top of the script
 in `index.html`. Each type has a Spanish label, an English label, an icon,
 and its requests as `[Spanish, English, picture]` rows (add `true` as a

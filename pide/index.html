@@ -65,6 +65,20 @@
   .type i { font-style: normal; font-weight: 700; opacity: .65; font-size: 15px; }
   .type span.ex { margin-top: 6px; font-size: 15px; font-weight: 700; background: #f4f1ff; border-radius: 10px; padding: 3px 9px; }
 
+  /* Prize picker */
+  .prizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .prize {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    min-height: 170px; padding: 16px 10px; border-radius: 26px; background: var(--bg2); color: #fff; text-align: center;
+    box-shadow: 0 7px 0 rgba(0,0,0,.18), 0 12px 26px rgba(0,0,0,.08); transition: transform .1s;
+  }
+  .prize:active { transform: translateY(4px) scale(.98); }
+  .prize .ic { font-size: clamp(54px, 15vw, 76px); line-height: 1.1; animation: float 2.6s ease-in-out infinite; }
+  .prize:nth-child(2) .ic { animation-delay: -.6s; } .prize:nth-child(3) .ic { animation-delay: -1.2s; } .prize:nth-child(4) .ic { animation-delay: -1.8s; }
+  .prize b { font-size: 22px; line-height: 1.15; text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+  .prize i { font-style: normal; font-weight: 700; font-size: 15px; opacity: .9; }
+  .surprise { display: block; margin: 18px auto 0; background: #fff; padding: 12px 22px; border-radius: 999px; font-size: 18px; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.08); }
+
   /* Card */
   .card { margin-top: 14px; background: var(--card); border-radius: 28px; padding: 18px 16px 22px; text-align: center; box-shadow: 0 8px 0 rgba(0,0,0,.07), 0 14px 30px rgba(0,0,0,.06); }
   .pic { position: relative; font-size: clamp(90px, 28vw, 150px); line-height: 1.1; background: none; display: inline-block; animation: float 3s ease-in-out infinite; }
@@ -160,6 +174,18 @@
   </div>
   <h2 class="pick-title">¿Qué quieres pedir?<small>What kind of request?</small></h2>
   <div class="types" id="type-list"></div>
+</section>
+
+<!-- PRIZE PICKER -->
+<section id="prizes" class="screen" hidden>
+  <div class="bar">
+    <button class="round" id="prizes-back" aria-label="Back">⬅️</button>
+    <span class="lvl-tag" id="prizes-tag"></span>
+    <span style="width:52px"></span>
+  </div>
+  <h2 class="pick-title">¿Qué premio quieres?<small>Pick your prize!</small></h2>
+  <div class="prizes" id="prize-list"></div>
+  <button class="surprise" id="surprise">🎲 ¡Sorpresa! <span style="opacity:.6;font-weight:600">(a mix)</span></button>
 </section>
 
 <!-- PLAY -->
@@ -277,6 +303,13 @@ const LEVELS = {
   ],
 };
 
+// The reward the child picks for the session. key = Reward scene name.
+const PRIZES = [
+  { key: "car", icon: "🏎️", es: "Carros", en: "Race cars", bg: "linear-gradient(160deg,#4d96ff,#2f6fd6)" },
+  { key: "run", icon: "🔵", es: "Canicas al vaso", en: "Marbles into a cup", bg: "linear-gradient(160deg,#ff9f45,#e0761c)" },
+  { key: "hill", icon: "⚽", es: "Pelotas en la colina", en: "Balls down the hill", bg: "linear-gradient(160deg,#6bcb77,#3c9d3c)" },
+  { key: "fling", icon: "🎯", es: "¡Lanza canicas!", en: "Marble slingshot", bg: "linear-gradient(160deg,#f15bb5,#9b5de5)" },
+];
 const PRAISE = ["¡Muy bien!", "¡Excelente!", "¡Fantástico!", "¡Lo hiciste!", "¡Súper!", "¡Bravo!", "¡Qué bien pides!", "¡Increíble!"];
 const TILE_COLORS = ["#ff6b6b", "#4d96ff", "#6bcb77", "#9b5de5", "#f59e0b", "#f15bb5"];
 
@@ -356,9 +389,9 @@ let level = 1, deck = [], idx = 0, card = null, tokens = [], nextWord = 0, misse
 let stars = store.get("stars", 0);
 const opt = { en: store.get("showEn", true), auto: store.get("auto", true) };
 
-function show(id) { for (const k of ["home", "types", "play"]) $("#" + k).hidden = k !== id; window.scrollTo(0, 0); }
+function show(id) { for (const k of ["home", "types", "prizes", "play"]) $("#" + k).hidden = k !== id; window.scrollTo(0, 0); }
 function updateStars(bump) {
-  const el = $("#stars"); el.textContent = "⭐ " + stars;
+  const el = $("#stars"); el.textContent = `${prizeIcon()} ⭐ ${stars}`;
   if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
 }
 
@@ -386,9 +419,28 @@ function openTypes(l) {
   show("types");
 }
 
-// Step 3: play a shuffled deck of the chosen requests ("mix" = everything).
+// Step 3: the child picks the prize; tapping it starts the session.
+let pending = null, prize = "random";
 function startPractice(l, type) {
   SFX.unlock();
+  pending = { l, type };
+  $("#prizes-tag").textContent = l === "mix" ? "🎲 Mezcla" : `${wordsLabel(l)} · ${type.es}`;
+  const list = $("#prize-list"); list.innerHTML = "";
+  PRIZES.forEach((pz) => {
+    const b = document.createElement("button"); b.className = "prize"; b.style.setProperty("--bg2", pz.bg);
+    b.innerHTML = `<span class="ic"></span><b></b><i></i>`;
+    b.querySelector(".ic").textContent = pz.icon; b.querySelector("b").textContent = pz.es; b.querySelector("i").textContent = pz.en;
+    b.onclick = () => beginSession(pz.key);
+    list.appendChild(b);
+  });
+  show("prizes");
+}
+
+// Step 4: play a shuffled deck of the chosen requests ("mix" = everything).
+function beginSession(prizeKey) {
+  SFX.unlock(); SFX.pop();
+  const { l, type } = pending;
+  prize = prizeKey;
   level = l; typeKey = type ? type.key : null;
   const pool = l === "mix" ? Object.values(LEVELS).flat().flatMap((t) => t.items) : type.items;
   deck = shuffle([...pool]);
@@ -396,6 +448,7 @@ function startPractice(l, type) {
   $("#lvl-tag").textContent = l === "mix" ? "🎲 Mezcla" : `${wordsLabel(l)} · ${type.es}`;
   show("play"); updateStars(); loadCard();
 }
+const prizeIcon = () => (PRIZES.find((p) => p.key === prize) || { icon: "🎲" }).icon;
 
 function loadCard() {
   if (idx >= deck.length) { shuffle(deck); idx = 0; }
@@ -458,7 +511,7 @@ function win() {
   $("#reward").hidden = false; $("#next").hidden = true;
   SFX.chime();
   say(praise, { pitch: 1.3, rate: 0.95, queue: true });
-  Reward.play();
+  Reward.play(prize === "random" ? undefined : prize);
   setTimeout(() => ($("#next").hidden = false), 2200);
 }
 
@@ -750,6 +803,7 @@ const Reward = (() => {
   }
   return {
     types: Object.keys(SCENES),
+    current: () => lastType,
     play(type) {
       size();
       if (!type) { const opts = Object.keys(SCENES).filter((t) => t !== lastType); type = pick(opts); }
@@ -764,6 +818,8 @@ const Reward = (() => {
 document.querySelectorAll(".level").forEach((b) => (b.onclick = () => (b.dataset.level === "mix" ? startPractice("mix") : openTypes(+b.dataset.level))));
 $("#home-btn").onclick = () => { speechSynthesis?.cancel(); level === "mix" ? show("home") : openTypes(level); };
 $("#types-back").onclick = () => show("home");
+$("#prizes-back").onclick = () => (pending && pending.l !== "mix" ? openTypes(pending.l) : show("home"));
+$("#surprise").onclick = () => beginSession("random");
 $("#pic").onclick = () => say(card.es);
 $("#listen").onclick = () => say(card.es);
 $("#slow").onclick = () => say(card.es, { rate: 0.55 });
@@ -778,12 +834,12 @@ const optEn = $("#opt-en"), optAuto = $("#opt-auto");
 optEn.checked = opt.en; optAuto.checked = opt.auto;
 optEn.onchange = () => { opt.en = optEn.checked; store.set("showEn", opt.en); };
 optAuto.onchange = () => { opt.auto = optAuto.checked; store.set("auto", opt.auto); };
-window.addEventListener("resize", () => { if (!$("#reward").hidden) Reward.play(); });
+window.addEventListener("resize", () => { if (!$("#reward").hidden) Reward.play(prize === "random" ? undefined : prize); });
 setTimeout(() => {
   if (!("speechSynthesis" in window)) $("#voice-note").textContent = "This browser can't speak. Try Chrome, Safari, or Edge.";
   else if (!voice) $("#voice-note").textContent = "Tip: no Spanish voice found on this device. Add one in your system's speech settings for the best audio.";
 }, 1500);
-window.__pide = { Reward, openTypes, startPractice, complete, LEVELS };
+window.__pide = { Reward, openTypes, startPractice, beginSession, complete, LEVELS };
 </script>
 </body>
 </html>
