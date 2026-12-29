@@ -155,7 +155,9 @@ const GROUPS = [
     cloud|2601|cloud|la nube
     fire|1f525|fire|el fuego`) },
 ];
-GROUPS.forEach(g => g.words.forEach(w => { w.group = g.id; if (w.pic) w.src = PICS[w.pic]; }));
+/* These words sit out of photo mode until photos/<id>.jpg shows them clearly. */
+const NO_PHOTO = ['yoyo', 'star', 'fall'];
+GROUPS.forEach(g => g.words.forEach(w => { w.group = g.id; if (w.pic) w.src = PICS[w.pic]; if (!NO_PHOTO.includes(w.id)) w.photo = `photos/${w.id}.jpg`; }));
 const WORDS = GROUPS.flatMap(g => g.words);
 const BY_ID = Object.fromEntries(WORDS.map(w => [w.id, w]));
 
@@ -165,4 +167,8 @@ const CLASH = `foot leg|hand arm|shoe boot|coat shirt|truck firetruck|truck ambu
 |bird duck|bird chicken|duck chicken|tooth mouth|tooth toothbrush|bathtub soap|bubbles soap|sun light|light clock|pencil crayon
 |house door|house window|spoon plate|snowman hat|box present|throw kick|fall run|run dance|jump dance|throw push|eat brush|drink brush|drink eat|glove hand|socks shoe|socks boot`
   .replace(/\n/g, '').split('|').map(p => p.split(' '));
-const clash = (a, b) => CLASH.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+/* The same, for photos only: one photo also shows the other word, or an orange thing could answer "the orange". */
+const PHOTO_CLASH = `orange ball|orange balloon|orange shirt|orange fish|orange carrot|orange moon|swing slide|sleep hug|wash brush|run jump
+|nose mouth|tooth hand|pants chair|bed light|bed door|house tree|rocket sun|cloud plane|cloud kite|cloud helicopter|cloud rainbow|cake cookie|computer tv|tractor truck`
+  .replace(/\n/g, '').split('|').map(p => p.split(' '));
+const clash = (a, b, photo) => (photo ? [...CLASH, ...PHOTO_CLASH] : CLASH).some(([x, y]) => (x === a && y === b) || (x === b && y === a));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Show me</title>
-<meta name="claude:search" content="A bright picture-touching game for young children learning everyday words in English or Spanish. The game asks for a picture, such as show me the ball, and the child touches it among two to four pictures of objects or moving actions. Right answers start race cars, falling balls, a marble run or bubbles. It counts first touches out of five and tracks which words are known.">
+<meta name="claude:search" content="A bright picture-touching game for young children learning everyday words in English or Spanish. The game asks for a picture, such as show me the ball, and the child touches it among two to four pictures of objects or actions, shown as drawings or as real photos. Right answers start race cars, falling balls, a marble run or bubbles. It counts first touches out of five and tracks which words are known.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -21,6 +21,8 @@
 
   <section class="band white">
     <h2>Words to play with</h2>
+    <div id="pics" role="radiogroup" aria-label="Pictures"></div>
+    <p id="pics-msg" role="status"></p>
     <p>Practice brings in about eight new words at a time and adds another as each one is learned.</p>
     <div id="groups"></div>
     <div class="links"><button class="text" id="all">Choose all</button><button class="text" id="none">Clear</button><button class="text" id="look-es">Look and listen in Spanish</button><button class="text" id="look-en">Look and listen in English</button></div>
@@ -35,6 +37,7 @@
     <h2>Progress on this device</h2>
     <div id="report"></div>
     <div class="links"><button class="text" id="copy">Copy summary</button><button class="text" id="clear">Erase progress</button><span id="msg" role="status"></span></div>
+    <p id="credit">Photos: Pexels. Object drawings: Microsoft Fluent Emoji.</p>
   </section>
 </main>
 

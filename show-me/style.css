@@ -83,3 +83,15 @@ fieldset p { font-size: 15px; margin: 7px 0 0; line-height: 1.4; }
 @media (max-height: 480px) { #play { padding-block: 6px; } #field { padding: 8px 0; } .back { width: 44px; height: 44px; } #prize-list button { min-height: 120px; } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card.glow, .card.win img { animation: none; } }
 @media (max-width: 600px) { .hero { background: #4fae3c; height: 560px; } #hero { height: calc(100% - 150px); } .start button { flex-basis: 100%; } .set { grid-template-columns: 62px auto 1fr; } .set span { grid-column: 1 / -1; grid-row: 2; } .set b { text-align: right; } }
+
+/* photos fill the whole card */
+#pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 440px; margin: 14px 0 6px; }
+#pics button { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; background: #eceef5; font-size: 20px; font-weight: 700; }
+#pics button[aria-checked=true] { background: var(--ink); color: #fff; }
+#pics img { width: 54px; height: 54px; flex: none; object-fit: cover; border-radius: 12px; }
+.card.photo { overflow: hidden; }
+.card.photo img { width: 100%; height: 100%; object-fit: cover; }
+.card.photo.win img { animation: none; }
+#groups img.photo { border-radius: 12px; object-fit: cover; }
+#pics-msg:empty { display: none; }
+#credit { margin: 26px 0 0; font-size: 14px; color: #ccd1e8; }
