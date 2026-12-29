@@ -95,3 +95,4 @@ fieldset p { font-size: 15px; margin: 7px 0 0; line-height: 1.4; }
 #groups img.photo { border-radius: 12px; object-fit: cover; }
 #pics-msg:empty { display: none; }
 #credit { margin: 26px 0 0; font-size: 14px; color: #ccd1e8; }
+#share { display: inline-block; margin-top: 22px; --claude-color: #23253a; --claude-background: #ffcb2e; --claude-radius: 16px; --claude-height: 44px; --claude-font-family: Fredoka, system-ui, sans-serif; }
