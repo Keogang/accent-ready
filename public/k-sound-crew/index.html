@@ -8,7 +8,7 @@
 <meta name="claude:search" content="A speech articulation game for practicing the K sound in short words at the start, middle, and end. One player or 2 to 10 teams take turns saying picture words to finish tasks on a cartoon spaceship, and a grown-up marks each try. Emergency meetings ask kids to find the sneaky crewmate whose word has no K sound. Grown-ups can customize the word lists and see accuracy by word position.">
 <style>
   :root {
-    --bg: #4a58c8; --bg-grad: linear-gradient(165deg, #3d55c4 0%, #5a5fd4 38%, #8466cc 72%, #c07ab8 100%);
+    --bg: #03040c;
     --panel: linear-gradient(160deg, #3c4aac 0%, #2b3486 100%); --panel2: linear-gradient(160deg, #5562c8 0%, #3b469e 100%); --line: #6f7ed8;
     --well: #1f2766;
     --text: #f7f8ff; --muted: #cdd3f7; --accent: #ffd23f; --good: #2ecc71;
@@ -17,15 +17,10 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
     font-family: ui-rounded, "Nunito", "Varela Round", "Trebuchet MS", system-ui, sans-serif; }
-  html { background: var(--bg-grad) var(--bg) fixed; }
+  html { background: var(--bg); }
   body { overflow-x: hidden; background: transparent; }
-  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: radial-gradient(60vmax 40vmax at 85% 0%, rgba(255,214,140,.35), transparent 70%),
-                radial-gradient(50vmax 40vmax at 0% 100%, rgba(120,220,255,.25), transparent 70%); }
+  #space { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; pointer-events: none; }
   .sub, .tip, .pick-label, .practice-line, .game-help { color: #f2f4ff !important; text-shadow: 0 1px 2px rgba(20,16,80,.45); }
-  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-  .star { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%;
-    animation: twinkle 3s ease-in-out infinite; }
   @keyframes twinkle { 0%,100% { opacity: .2 } 50% { opacity: 1 } }
 
   #app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 16px 16px 40px; min-height: 100%; }
@@ -182,13 +177,12 @@
   #summary { --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px;
     --t-display: clamp(96px, 22vw, 160px); --t-title: 32px; --t-body: 20px; --t-meta: 14px; }
   #summary p { margin: 0; }
-  body.on-summary #stars { display: none; }
-  .sum-bg { position: fixed; inset: 0; z-index: 0; display: none; overflow: hidden; pointer-events: none; background: #3b52c0; }
+  .sum-bg { position: fixed; inset: 0; z-index: 0; display: none; overflow: hidden; pointer-events: none; background: transparent; }
   body.on-summary .sum-bg { display: block; }
   .sum-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .sum-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(40,30,110,.45)); }
+  .sum-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(2,3,10,.6)); }
   .bg-star { animation: twinkle 4s ease-in-out infinite; }
-  .glow { position: absolute; width: 64vmax; height: 64vmax; border-radius: 50%; mix-blend-mode: screen; opacity: .55;
+  .glow { position: absolute; width: 64vmax; height: 64vmax; border-radius: 50%; mix-blend-mode: screen; opacity: .3;
     animation: drift 24s ease-in-out infinite alternate; }
   .g1 { background: radial-gradient(circle, rgba(255,159,28,.5), transparent 64%); right: -24vmax; bottom: -24vmax; }
   .g2 { background: radial-gradient(circle, rgba(168,85,247,.42), transparent 64%); left: -24vmax; top: -16vmax; animation-duration: 32s; }
@@ -286,34 +280,29 @@
 </style>
 </head>
 <body>
-<div id="stars"></div>
+<canvas id="space" aria-hidden="true"></canvas>
 <div class="sum-bg" id="sumBg" aria-hidden="true">
   <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
     <defs>
-      <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a52c2"/><stop offset=".5" stop-color="#6a5fd2"/><stop offset="1" stop-color="#b8709f"/></linearGradient>
-      <radialGradient id="bgNeb1"><stop offset="0" stop-color="#a855f7" stop-opacity=".6"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
-      <radialGradient id="bgNeb2"><stop offset="0" stop-color="#06b6d4" stop-opacity=".4"/><stop offset="1" stop-color="#06b6d4" stop-opacity="0"/></radialGradient>
-      <radialGradient id="bgNeb3"><stop offset="0" stop-color="#ec4899" stop-opacity=".35"/><stop offset="1" stop-color="#ec4899" stop-opacity="0"/></radialGradient>
       <radialGradient id="bgPlanet" cx="32%" cy="26%" r="78%"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".3" stop-color="#ff9f1c"/><stop offset=".68" stop-color="#c2410c"/><stop offset="1" stop-color="#3a0f04"/></radialGradient>
       <radialGradient id="bgShade" cx="25%" cy="18%" r="95%"><stop offset=".5" stop-color="#05030f" stop-opacity="0"/><stop offset="1" stop-color="#05030f" stop-opacity=".85"/></radialGradient>
       <radialGradient id="bgAtmo"><stop offset=".78" stop-color="#ffb347" stop-opacity="0"/><stop offset=".86" stop-color="#ffb347" stop-opacity=".5"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
       <linearGradient id="bgHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b9cf0"/><stop offset=".5" stop-color="#4a58a8"/><stop offset="1" stop-color="#1d2659"/></linearGradient>
       <linearGradient id="bgTrail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd27a"/><stop offset=".35" stop-color="#ff5e3a" stop-opacity=".7"/><stop offset="1" stop-color="#ff5e3a" stop-opacity="0"/></linearGradient>
       <radialGradient id="bgWin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffb347"/></radialGradient>
-      <filter id="bgSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="48"/></filter>
+      <filter id="bgBands" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.0016 0.016" numOctaves="4" seed="4"/>
+        <feColorMatrix values="0 0 0 0 .42  0 0 0 0 .17  0 0 0 0 .06  1.5 0 0 0 -.55"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <filter id="bgCloud" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.03" numOctaves="3" seed="9"/>
+        <feColorMatrix values="0 0 0 0 1  0 0 0 0 .92  0 0 0 0 .8  1.6 0 0 0 -.95"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <clipPath id="bgPlanetClip"><circle cx="1330" cy="1030" r="440"/></clipPath>
     </defs>
-    <rect width="1600" height="1000" fill="url(#bgSky)"/>
-    <g filter="url(#bgSoft)">
-      <ellipse cx="320" cy="240" rx="440" ry="260" fill="url(#bgNeb1)"/>
-      <ellipse cx="1120" cy="170" rx="400" ry="210" fill="url(#bgNeb2)"/>
-      <ellipse cx="720" cy="720" rx="520" ry="230" fill="url(#bgNeb3)"/>
-    </g>
-    <g id="bgStars"></g>
-    <circle cx="1280" cy="180" r="44" fill="#cdd6ff"/><circle cx="1298" cy="168" r="44" fill="#4a58c8" opacity=".75"/>
+    <circle cx="1280" cy="180" r="44" fill="#cdd6ff"/><circle cx="1266" cy="172" r="8" fill="#9aa5cf" opacity=".6"/><circle cx="1292" cy="196" r="5" fill="#9aa5cf" opacity=".5"/><circle cx="1302" cy="166" r="46" fill="#03040c" opacity=".88"/>
     <circle cx="1330" cy="1030" r="520" fill="url(#bgAtmo)"/>
     <circle cx="1330" cy="1030" r="440" fill="url(#bgPlanet)"/>
-    <ellipse cx="1260" cy="900" rx="300" ry="40" fill="#7c2d12" opacity=".35" transform="rotate(-14 1330 1030)"/>
-    <ellipse cx="1300" cy="1000" rx="360" ry="34" fill="#ffd27a" opacity=".18" transform="rotate(-14 1330 1030)"/>
+    <g clip-path="url(#bgPlanetClip)"><g transform="rotate(-14 1330 1030)">
+      <rect x="760" y="560" width="1140" height="940" fill="#fff" filter="url(#bgBands)" opacity=".85"/>
+      <rect x="760" y="560" width="1140" height="940" fill="#fff" filter="url(#bgCloud)" opacity=".45"/>
+    </g></g>
     <circle cx="1330" cy="1030" r="440" fill="url(#bgShade)"/>
     <ellipse cx="1330" cy="1030" rx="700" ry="120" fill="none" stroke="#ffd9a0" stroke-opacity=".4" stroke-width="16" transform="rotate(-14 1330 1030)"/>
     <ellipse cx="1330" cy="1030" rx="760" ry="136" fill="none" stroke="#ffd9a0" stroke-opacity=".18" stroke-width="6" transform="rotate(-14 1330 1030)"/>
@@ -544,73 +533,64 @@
   }
 
   // Original crewmate design: round helmet with friendly eyes, antenna, K badge.
-  // 3D-shaded, textured crewmate: sphere gradients, fabric weave and grain, stitched seams, belt, boot treads,
-  // helmet gasket and bolts, rim light, specular glints, contact shadow.
+  // Whimsical crewmate: hand-drawn wobbly outlines, a limited palette (team colour in light/base/shadow,
+  // a tinted ink line, navy, white, one gold accent) and cel shading (lit side, shadow crescent, one highlight).
   function crewSVG(color, opts = {}) {
-    const dark = shade(color, -80), mid = shade(color, -35), light = shade(color, 70);
     const id = 'g' + Math.random().toString(36).slice(2, 8);
-    const mouth = opts.sneaky
-      ? '<path d="M41 55 q9 -5 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'
-      : '<path d="M41 53 q9 8 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    const ball = (gid) => `<radialGradient id="${id}${gid}" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="${light}"/>` +
-      `<stop offset=".4" stop-color="${color}"/><stop offset=".82" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>`;
-    return `<svg viewBox="0 0 100 124" aria-hidden="true">
-      <defs>${ball('h')}${ball('b')}${ball('l')}
-        <radialGradient id="${id}v" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#5b7fd8"/><stop offset=".55" stop-color="#1c2b62"/><stop offset="1" stop-color="#070c22"/></radialGradient>
-        <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <radialGradient id="${id}s"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-        <radialGradient id="${id}k" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9cfe0"/></radialGradient>
-        <pattern id="${id}w" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="3" height="1.5" fill="#fff" opacity=".13"/><rect y="1.5" width="1.5" height="1.5" fill="#000" opacity=".14"/></pattern>
-        <filter id="${id}n" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="7"/>
-          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .75 0 0 0 -.28"/>
-          <feComposite in2="SourceGraphic" operator="in" result="grain"/>
-          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="grain"/></feMerge></filter>
-        <radialGradient id="${id}y" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#c78a00"/></radialGradient>
-      </defs>
-      <ellipse cx="50" cy="118" rx="32" ry="6" fill="url(#${id}s)"/>
-      <line x1="50" y1="16" x2="50" y2="5" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="50" cy="5" r="5.5" fill="url(#${id}y)"/>
-      <g filter="url(#${id}n)">
-        <rect x="29" y="96" width="16" height="20" rx="8" fill="url(#${id}l)"/>
-        <rect x="55" y="96" width="16" height="20" rx="8" fill="url(#${id}l)"/>
-        <rect x="29" y="96" width="16" height="20" rx="8" fill="url(#${id}w)"/>
-        <rect x="55" y="96" width="16" height="20" rx="8" fill="url(#${id}w)"/>
-        <ellipse cx="19" cy="80" rx="8.5" ry="12.5" fill="url(#${id}l)"/>
-        <ellipse cx="81" cy="80" rx="8.5" ry="12.5" fill="url(#${id}l)"/>
-        <ellipse cx="19" cy="80" rx="8.5" ry="12.5" fill="url(#${id}w)"/>
-        <ellipse cx="81" cy="80" rx="8.5" ry="12.5" fill="url(#${id}w)"/>
-        <rect x="22" y="62" width="56" height="44" rx="22" fill="url(#${id}b)"/>
-        <rect x="22" y="62" width="56" height="44" rx="22" fill="url(#${id}w)"/>
-      </g>
-      <path d="M29 111 h16 v3 a3 3 0 0 1 -3 3 h-10 a3 3 0 0 1 -3 -3z M55 111 h16 v3 a3 3 0 0 1 -3 3 h-10 a3 3 0 0 1 -3 -3z" fill="#1b1d2e" opacity=".75"/>
-      <path d="M32 114.5 h10 M58 114.5 h10" stroke="#fff" stroke-opacity=".25" stroke-width="1" stroke-dasharray="1.5 1.5"/>
-      <ellipse cx="19" cy="89" rx="7.5" ry="3" fill="none" stroke="${dark}" stroke-width="2" opacity=".7"/>
-      <ellipse cx="81" cy="89" rx="7.5" ry="3" fill="none" stroke="${dark}" stroke-width="2" opacity=".7"/>
-      <rect x="28" y="67" width="44" height="34" rx="15" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1" stroke-dasharray="2 2"/>
-      <rect x="23" y="95" width="54" height="5" rx="2.5" fill="${dark}" opacity=".7"/>
-      <rect x="45" y="94" width="10" height="7" rx="2" fill="url(#${id}y)" stroke="${dark}" stroke-width=".8"/>
-      <ellipse cx="50" cy="68" rx="24" ry="7" fill="#000" opacity=".28"/>
-      <ellipse cx="33" cy="76" rx="4" ry="8" fill="#fff" opacity=".28" transform="rotate(20 33 76)"/>
-      <circle cx="50" cy="85" r="10.5" fill="#000" opacity=".22"/>
-      <circle cx="50" cy="84" r="10" fill="url(#${id}k)"/>
-      <text x="50" y="89.5" text-anchor="middle" font-size="15" font-weight="900" fill="${dark}" font-family="Arial, sans-serif">K</text>
-      <circle cx="50" cy="44" r="31" fill="url(#${id}h)" filter="url(#${id}n)"/>
-      <path d="M22 38 a29 29 0 0 1 56 0" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1" stroke-dasharray="2 2"/>
-      <ellipse cx="50" cy="46" rx="26.5" ry="22.5" fill="none" stroke="${dark}" stroke-width="3" opacity=".75"/>
-      <ellipse cx="50" cy="46" rx="26.5" ry="22.5" fill="none" stroke="${light}" stroke-width="1" opacity=".5" stroke-dasharray="1 3"/>
-      <circle cx="22.5" cy="46" r="2.6" fill="url(#${id}y)" stroke="${dark}" stroke-width=".6"/>
-      <circle cx="77.5" cy="46" r="2.6" fill="url(#${id}y)" stroke="${dark}" stroke-width=".6"/>
-      <path d="M72 62 a31 31 0 0 0 9 -24" stroke="${light}" stroke-width="2.5" fill="none" opacity=".55" stroke-linecap="round"/>
-      <ellipse cx="50" cy="46" rx="23" ry="19" fill="url(#${id}v)" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
-      <ellipse cx="41" cy="44" rx="5.5" ry="7" fill="#fff"/><ellipse cx="59" cy="44" rx="5.5" ry="7" fill="#fff"/>
-      <circle cx="${opts.sneaky ? 39 : 42}" cy="45" r="3" fill="#111"/><circle cx="${opts.sneaky ? 57 : 60}" cy="45" r="3" fill="#111"/>
-      <circle cx="${opts.sneaky ? 40 : 43}" cy="43.5" r="1" fill="#fff"/><circle cx="${opts.sneaky ? 58 : 61}" cy="43.5" r="1" fill="#fff"/>
-      ${mouth}
-      <ellipse cx="44" cy="34" rx="14" ry="5" fill="url(#${id}g)" transform="rotate(-12 44 34)"/>
-      <ellipse cx="34" cy="25" rx="6" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-35 34 25)"/>
-    </svg>`;
+    const base = color, sh = shade(color, -48), ink = shade(color, -125), hl = shade(color, 85);
+    const NAVY = '#262b5c', NAVY_SH = '#161a3d', GOLD = '#ffcf3f';
+    let defs = '';
+    // Cel-shaded part: fill with the shadow tone, overlay the lit tone shifted up-left (clipped), then ink the outline.
+    const part = (k, d, fill, shadow, off = 3.2, w = 3) => {
+      defs += `<path id="${id}${k}" d="${d}"/><clipPath id="${id}${k}c"><use href="#${id}${k}"/></clipPath>`;
+      return `<use href="#${id}${k}" fill="${shadow}"/>` +
+        `<g clip-path="url(#${id}${k}c)"><use href="#${id}${k}" fill="${fill}" transform="translate(${-off} ${-off * 1.1})"/></g>` +
+        `<use href="#${id}${k}" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    };
+    const line = (d, c = ink, w = 2.4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const sneaky = !!opts.sneaky;
+    const eye = (cx, flip) => sneaky
+      ? `<ellipse cx="${cx}" cy="44" rx="5" ry="5.6" fill="#fff"/><circle cx="${cx - 2}" cy="45.2" r="2.7" fill="${NAVY_SH}"/>
+         <path d="M${cx - 5.6} 42.6 Q${cx} ${flip ? 38.6 : 40.4} ${cx + 5.6} 42.6 L${cx + 5.6} 38 L${cx - 5.6} 38Z" fill="${NAVY}"/>
+         ${line(`M${cx - 5.4} 42.6 Q${cx} ${flip ? 38.8 : 40.6} ${cx + 5.4} 42.6`, '#fff', 1.4)}`
+      : `<ellipse cx="${cx}" cy="43.5" rx="5" ry="6" fill="#fff"/><circle cx="${cx + .6}" cy="44.4" r="3" fill="${NAVY_SH}"/>
+         <circle cx="${cx + 1.8}" cy="42.6" r="1.2" fill="#fff"/>`;
+    const mouth = sneaky ? line('M45 53.5 Q50 51.5 56 52.5', '#fff', 2) : line('M45.5 51.5 Q50 55.5 54.5 51.5', '#fff', 2);
+    const body = [
+      `<ellipse cx="51" cy="119" rx="27" ry="4.2" fill="${NAVY_SH}" opacity=".45"/>`,
+      // curly antenna with a gold bobble
+      line('M50 14 C49 8 55 6.5 56.5 9.5 C58 12.5 53 13.5 53.6 9 C54.4 3.6 61 2.4 63.4 5.6', ink, 2.6),
+      `<circle cx="64.6" cy="6.8" r="3.6" fill="${GOLD}" stroke="${ink}" stroke-width="2.2"/>`,
+      // stubby legs and boots
+      part('ll', 'M33.5 101 C32.4 108 32 115.5 39.6 116.4 C46 117 47.2 111 46.4 102.5Z', base, sh, 2),
+      part('lr', 'M54 102.4 C53.2 110 54.4 116.8 61 116.2 C67.6 115.6 68 108.4 66.6 101Z', base, sh, 2),
+      line('M33.6 112 C37 113.4 42.6 113.6 46.4 112.2', ink, 2),
+      line('M54.2 112.2 C58 113.6 63.4 113.4 67.2 111.8', ink, 2),
+      // mitten arms
+      part('al', 'M29 70 C20.5 71.6 14.2 80 15.2 88.4 C15.8 94 22.8 94.6 24.8 90 C26.2 85.6 28.8 81.6 32 79.6Z', base, sh, 2.4),
+      part('ar', 'M71 70 C79.5 71.6 85.8 80 84.8 88.4 C84.2 94 77.2 94.6 75.2 90 C73.8 85.6 71.2 81.6 68 79.6Z', base, sh, 2.4),
+      line('M17.6 86 C19.6 87.4 22.4 87.6 24.8 86.6', ink, 1.8),
+      line('M82.4 86 C80.4 87.4 77.6 87.6 75.2 86.6', ink, 1.8),
+      // squishy bean body
+      part('bd', 'M27.4 68 C26.8 61.4 36.4 58.4 50.4 58.6 C65.2 58.8 74 62 73.4 70.4 L74.8 95 C75.4 104.4 66 108.4 50.2 108.2 C34.4 108 25 104.2 25.8 95.2Z', base, sh),
+      line('M31.4 72 C30.4 78 30.4 84.6 31.6 90', hl, 3),
+      line('M36 98.6 C42 101 58 101.2 64.6 98.2', sh, 2),
+      // K badge
+      `<circle cx="50" cy="83" r="9.6" fill="#fff" stroke="${ink}" stroke-width="2.4"/>`,
+      `<path d="M55.4 76.6 A9.6 9.6 0 0 1 53.6 91.8 A11 11 0 0 0 55.4 76.6Z" fill="${hl}" opacity=".0"/>`,
+      `<text x="50" y="88" text-anchor="middle" font-size="14" font-weight="900" fill="${ink}" font-family="Arial Rounded MT Bold, Arial, sans-serif">K</text>`,
+      // big round helmet
+      part('hd', 'M50.4 12.6 C70.6 11.8 82.4 26 81.6 44.6 C80.8 62.6 67.4 73.8 49.8 73.6 C32 73.4 18.8 62.4 19 44.4 C19.2 26.6 31.2 13.4 50.4 12.6Z', base, sh, 3.6),
+      line('M27.6 33.4 C30.4 25.2 37.4 19.6 45 18.2', hl, 3.6),
+      `<circle cx="25.6" cy="40.6" r="2" fill="${hl}"/>`,
+      // visor and face
+      part('vs', 'M31.8 38.4 C32.6 27.8 67.8 26.8 69 38.2 C70.4 51.4 62.6 59.8 50.2 59.8 C37.4 59.8 30.8 51.6 31.8 38.4Z', NAVY, NAVY_SH, 2.6, 2.8),
+      `<ellipse cx="38.6" cy="50.6" rx="3.4" ry="2" fill="${base}" opacity=".75"/><ellipse cx="62" cy="50.6" rx="3.4" ry="2" fill="${base}" opacity=".75"/>`,
+      eye(42.6, false), eye(58.4, true), mouth,
+      line('M36.2 34.6 C38.6 31.6 42.6 30.4 46.2 30.6', '#fff', 2.2),
+      `<circle cx="65" cy="35.4" r="1.3" fill="#fff"/>`,
+    ].join('');
+    return `<svg viewBox="0 0 100 124" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
   }
   const crewHTML = (color, hat, extraClass = '', opts) =>
     `<div class="crew ${extraClass}">${crewSVG(color, opts)}${hat ? `<span class="hat">${hat}</span>` : ''}</div>`;
@@ -733,26 +713,117 @@
     window.scrollTo(0, 0);
   }
 
-  // stars background
-  (function makeStars() {
-    const box = $('#stars');
-    for (let i = 0; i < 90; i++) {
-      const s = document.createElement('div'); s.className = 'star';
-      s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%';
-      const z = Math.random() < 0.15 ? 3 : 2; s.style.width = s.style.height = z + 'px';
-      s.style.animationDelay = Math.random() * 3 + 's';
-      box.appendChild(s);
-    }
-  })();
+  // ---------- painted deep-space backdrop ----------
+  function paintSpace() {
+    const cv = $('#space');
+    if (!cv || !cv.getContext) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = window.innerWidth, h = window.innerHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let seed = 20261209;
+    const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const hash = (x, y) => {
+      let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+      n = Math.imul(n ^ (n >>> 13), 1274126177);
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+    };
+    const noise = (x, y) => {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+      return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+    };
+    const fbm = (x, y) => { let t = 0, amp = 0.5; for (let o = 0; o < 6; o++) { t += amp * noise(x, y); x = x * 2.03 + 17; y = y * 2.03 + 9; amp *= 0.5; } return t; };
+    // the galactic band runs diagonally, top-right to bottom-left
+    const band = (u, v) => { const d = v - (0.9 - 0.75 * u); return Math.exp(-(d * d) / (2 * 0.14 * 0.14)); };
 
-  (function makeBgStars() {
-    const g = $('#bgStars'); let h = '';
-    for (let i = 0; i < 160; i++) {
-      h += `<circle class="${i % 4 ? '' : 'bg-star'}" cx="${(Math.random() * 1600).toFixed(0)}" cy="${(Math.random() * 1000).toFixed(0)}" ` +
-        `r="${(0.6 + Math.random() * 1.6).toFixed(1)}" fill="#fff" opacity="${(0.3 + Math.random() * 0.7).toFixed(2)}" style="animation-delay:${(Math.random() * 4).toFixed(1)}s"/>`;
+    const base = ctx.createLinearGradient(0, 0, w, h);
+    base.addColorStop(0, '#02030a'); base.addColorStop(1, '#070917');
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+
+    // nebula + Milky Way glow + dust, computed at low resolution and smoothly upscaled
+    const NW = 260, NH = Math.max(90, Math.round(NW * h / w));
+    const off = document.createElement('canvas'); off.width = NW; off.height = NH;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(NW, NH), px = img.data;
+    const sx = 3.2 * Math.max(1, w / h), sy = 3.2 * Math.max(1, h / w);
+    for (let y = 0; y < NH; y++) {
+      for (let x = 0; x < NW; x++) {
+        const u = x / (NW - 1), v = y / (NH - 1), nx = u * sx, ny = v * sy;
+        const m = band(u, v);
+        const n1 = fbm(nx, ny), n2 = fbm(nx * 1.6 + 31, ny * 1.6 + 11), dust = fbm(nx * 2.8 + 71, ny * 2.8 + 5);
+        let dens = Math.max(0, n1 * 1.7 - 0.62) * (0.3 + 1.2 * m) + Math.pow(m, 2.5) * 0.28 * n1;
+        dens *= 1 - Math.min(1, Math.max(0, (dust - 0.5) * 3.4)) * (0.25 + 0.75 * m);
+        const k = Math.min(1, Math.max(0, (n2 - 0.38) * 3));          // blue → magenta
+        const teal = Math.max(0, 0.42 - n2) * 2.2;                      // teal pockets
+        const core = Math.pow(m, 5) * n1;                               // warm galactic core light
+        const r = 50 * (1 - k) + 200 * k + 240 * core;
+        const g = 70 * (1 - k) + 60 * k + 150 * teal + 170 * core;
+        const b = 200 * (1 - k) + 170 * k + 130 * teal + 90 * core;
+        const i = (y * NW + x) * 4;
+        px[i] = Math.min(255, r * dens * 1.35); px[i + 1] = Math.min(255, g * dens * 1.35);
+        px[i + 2] = Math.min(255, b * dens * 1.35); px[i + 3] = 255;
+      }
     }
-    g.innerHTML = h;
-  })();
+    octx.putImageData(img, 0, 0);
+    ctx.globalCompositeOperation = 'screen';
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, 0, 0, w, h);
+
+    // stars: power-law sizes, real star colours, denser along the band
+    const temps = [[170, 196, 255], [205, 220, 255], [255, 255, 255], [255, 244, 220], [255, 222, 180], [255, 196, 140]];
+    const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+    ctx.globalCompositeOperation = 'lighter';
+    const count = Math.min(9000, Math.round(w * h / 200));
+    for (let i = 0; i < count; i++) {
+      const x = rnd() * w, y = rnd() * h;
+      if (rnd() > 0.28 + 0.72 * band(x / w, y / h)) continue;
+      const mag = Math.pow(rnd(), 8);
+      const c = temps[Math.floor(rnd() * temps.length)];
+      ctx.fillStyle = rgba(c, Math.min(1, 0.2 + rnd() * 0.55 + mag));
+      ctx.beginPath(); ctx.arc(x, y, 0.3 + mag * 1.4 + rnd() * 0.35, 0, 6.2832); ctx.fill();
+    }
+    // a few bright stars with halos and diffraction spikes
+    const bright = Math.round(7 + w * h / 110000);
+    for (let i = 0; i < bright; i++) {
+      const x = rnd() * w, y = rnd() * h, r = 1 + rnd() * 1.6, c = temps[Math.floor(rnd() * temps.length)];
+      const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 10);
+      halo.addColorStop(0, rgba(c, 0.9)); halo.addColorStop(0.12, rgba(c, 0.3)); halo.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * 10, 0, 6.2832); ctx.fill();
+      ctx.lineWidth = 0.7;
+      for (const [dx, dy] of [[1, 0], [0, 1]]) {
+        const L = r * (12 + rnd() * 10);
+        const lg = ctx.createLinearGradient(x - dx * L, y - dy * L, x + dx * L, y + dy * L);
+        lg.addColorStop(0, rgba(c, 0)); lg.addColorStop(0.5, rgba(c, 0.75)); lg.addColorStop(1, rgba(c, 0));
+        ctx.strokeStyle = lg; ctx.beginPath(); ctx.moveTo(x - dx * L, y - dy * L); ctx.lineTo(x + dx * L, y + dy * L); ctx.stroke();
+      }
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r * 0.7, 0, 6.2832); ctx.fill();
+    }
+    // a distant spiral galaxy
+    ctx.save();
+    ctx.translate(w * (0.12 + rnd() * 0.2), h * (0.12 + rnd() * 0.2));
+    ctx.rotate(-0.5); ctx.scale(1, 0.38);
+    const gr = Math.max(26, Math.min(w, h) * 0.06);
+    const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, gr);
+    gg.addColorStop(0, 'rgba(255,240,215,.85)'); gg.addColorStop(0.18, 'rgba(255,215,170,.35)');
+    gg.addColorStop(0.55, 'rgba(150,170,255,.12)'); gg.addColorStop(1, 'rgba(150,170,255,0)');
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, gr, 0, 6.2832); ctx.fill();
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  paintSpace();
+  let spaceW = window.innerWidth, spaceH = window.innerHeight, spaceTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(spaceTimer);
+    spaceTimer = setTimeout(() => {
+      if (Math.abs(window.innerWidth - spaceW) > 40 || Math.abs(window.innerHeight - spaceH) > 160) {
+        spaceW = window.innerWidth; spaceH = window.innerHeight; paintSpace();
+      }
+    }, 250);
+  });
 
   // ---------- home / teams ----------
   const activeTeams = () => settings.teams.slice(0, settings.teamCount);
