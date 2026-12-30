@@ -166,25 +166,77 @@
   .meet-q { font-size: 22px; font-weight: 800; }
   .meet-q .k { color: var(--k); }
 
-  /* ---------- summary ---------- */
-  .bars { display: grid; gap: 12px; margin: 14px 0; }
-  .bar-row { display: grid; grid-template-columns: 110px 1fr 90px; gap: 10px; align-items: center; font-weight: 800; }
-  .bar { background: #0a0f2a; border-radius: 10px; height: 26px; overflow: hidden; border: 2px solid var(--line); }
-  .bar > div { height: 100%; background: linear-gradient(90deg, var(--k), var(--accent)); }
-  .practice-list { display: flex; flex-wrap: wrap; gap: 8px; }
-  .rcards { display: grid; gap: 14px; margin-top: 14px; }
-  .rcard { background: var(--panel2); border: 3px solid var(--tc); border-radius: 20px; padding: 14px; }
-  .rcard .bars { margin: 10px 0; }
-  .rhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 20px; font-weight: 900; }
-  .rhead .crew { width: 44px; height: 53px; } .rhead .crew .hat { font-size: 18px; top: -11px; }
-  .rhead .rstars { margin-left: auto; }
-  .rank { color: var(--muted); }
-  .muted { color: var(--muted); font-weight: 700; }
-  .practice-list .muted { align-self: center; }
-  .chip { background: #10163a; border-radius: 999px; padding: 6px 12px; font-weight: 700; }
-  .bigstars { font-size: 48px; letter-spacing: 4px; text-align: center; }
-  textarea.results { width: 100%; height: 160px; margin-top: 10px; border-radius: 12px; background: #0a0f2a; color: var(--text);
-    border: 2px solid var(--line); padding: 10px; font-family: ui-monospace, monospace; font-size: 14px; }
+  /* ---------- results screen ----------
+     VOICE: proud and calm, for kids and the grown-up who keeps the notes.
+     IDEA: the ship's mission report, glowing over the planet the crew reached.
+     PICTURE: full-bleed space scene (nebula, ringed planet, our ship), ambient light drifting over it.
+     COLOUR and TYPE: night sky, amber planet light, team colours as glows; four sizes only (display, 32, 20, 14).
+     LAYOUT: the clear-K percentage first and biggest, team cards layered over the hero card, all on an 8px grid. */
+  #summary { --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px;
+    --t-display: clamp(96px, 22vw, 160px); --t-title: 32px; --t-body: 20px; --t-meta: 14px; }
+  #summary p { margin: 0; }
+  body.on-summary #stars { display: none; }
+  .sum-bg { position: fixed; inset: 0; z-index: 0; display: none; overflow: hidden; pointer-events: none; background: #050920; }
+  body.on-summary .sum-bg { display: block; }
+  .sum-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sum-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(3,5,18,.72)); }
+  .bg-star { animation: twinkle 4s ease-in-out infinite; }
+  .glow { position: absolute; width: 64vmax; height: 64vmax; border-radius: 50%; mix-blend-mode: screen; opacity: .55;
+    animation: drift 24s ease-in-out infinite alternate; }
+  .g1 { background: radial-gradient(circle, rgba(255,159,28,.5), transparent 64%); right: -24vmax; bottom: -24vmax; }
+  .g2 { background: radial-gradient(circle, rgba(168,85,247,.42), transparent 64%); left: -24vmax; top: -16vmax; animation-duration: 32s; }
+  .g3 { background: radial-gradient(circle, rgba(6,182,212,.3), transparent 64%); left: 24vw; top: 32vh; width: 40vmax; height: 40vmax; animation-duration: 40s; }
+  @keyframes drift { to { transform: translate(4vmax, -4vmax) scale(1.08); } }
+
+  .sum-wrap { display: grid; gap: var(--s3); padding: var(--s6) 0 var(--s8); }
+  .glass { position: relative; border-radius: var(--s3); border: 1px solid rgba(255,255,255,.18);
+    background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.03)), rgba(10,14,40,.38);
+    -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: 0 24px 64px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.28); }
+  .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(120% 80% at 16% 0%, rgba(255,255,255,.16), transparent 56%); }
+  .t-title { font-size: var(--t-title); line-height: 40px; font-weight: 900; }
+  .t-body { font-size: var(--t-body); line-height: 24px; font-weight: 700; }
+  .t-meta { font-size: var(--t-meta); line-height: 16px; font-weight: 700; color: var(--muted); }
+
+  .s-hero { z-index: 1; text-align: center; padding: var(--s6) var(--s4) var(--s8);
+    box-shadow: 0 32px 96px color-mix(in srgb, var(--win, #ffd23f) 32%, transparent), 0 24px 64px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.32); }
+  .s-num { font-size: var(--t-display); line-height: 1; font-weight: 900; letter-spacing: -.02em; color: #fff8e6;
+    font-variant-numeric: tabular-nums; text-shadow: 0 0 48px rgba(255,190,80,.55), 0 8px 32px rgba(0,0,0,.4); }
+  .s-num .pct { display: inline-block; font-size: var(--t-title); line-height: 40px; vertical-align: top; margin: var(--s2) 0 0 var(--s1); color: var(--accent); }
+  .s-label { margin-top: var(--s2) !important; }
+  .s-title { margin-top: var(--s1) !important; }
+  .s-meta { margin-top: var(--s2) !important; }
+  .s-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin-top: var(--s4); }
+  .s-stat { display: grid; gap: var(--s1); min-width: 136px; padding: var(--s2) var(--s3); border-radius: var(--s2);
+    background: rgba(8,12,36,.4); border: 1px solid rgba(255,255,255,.12); }
+
+  .s-teams { position: relative; z-index: 2; display: grid; gap: var(--s3); padding: 0 var(--s3); margin-top: calc(-1 * var(--s8));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .s-team { display: grid; gap: var(--s2); align-content: start; padding: var(--s3);
+    border-color: color-mix(in srgb, var(--tc) 55%, rgba(255,255,255,.2));
+    background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04)), rgba(10,14,40,.62);
+    box-shadow: 0 24px 48px rgba(0,0,0,.5), 0 0 48px color-mix(in srgb, var(--tc) 28%, transparent), inset 0 1px 0 rgba(255,255,255,.32); }
+  .s-head { display: flex; align-items: center; gap: var(--s2); }
+  .s-head .crew { width: 48px; height: 56px; flex: none; }
+  .s-head .crew .hat { font-size: var(--t-body); top: -8px; }
+  .s-name { flex: 1; display: grid; gap: var(--s1); min-width: 0; }
+  .s-stars { display: grid; justify-items: end; }
+  .s-rows { display: grid; gap: var(--s1); }
+  .s-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 96px; gap: var(--s2); align-items: center; }
+  .s-row .v { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .s-bar { height: var(--s2); border-radius: var(--s1); background: rgba(0,0,0,.38); overflow: hidden; }
+  .s-bar > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--k), var(--accent)); box-shadow: 0 0 16px rgba(255,159,28,.6); }
+  .s-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+  .s-chip { padding: var(--s1) var(--s2); border-radius: var(--s2); font-size: var(--t-meta); line-height: 16px; font-weight: 700;
+    background: rgba(8,12,36,.45); border: 1px solid rgba(255,255,255,.12); }
+
+  .s-actions { z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); padding: var(--s3); }
+  #summary .btn { font-size: var(--t-body); line-height: 24px; padding: var(--s2) var(--s3); border-radius: var(--s2); box-shadow: 0 8px 0 #b8901a; }
+  #summary .btn.ghost { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 8px 0 rgba(0,0,0,.35); }
+  #summary .btn:active { transform: translateY(8px); box-shadow: none; }
+  #resultsText { flex-basis: 100%; height: 160px; padding: var(--s2); border-radius: var(--s2); font: 700 var(--t-meta)/16px ui-monospace, monospace;
+    color: var(--text); background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.18); }
 
   /* ---------- settings ---------- */
   .settings h2 { text-align: center; }
@@ -217,7 +269,9 @@
     .ship .walker { width: 36px; height: 44px; } .ship .walker .hat { font-size: 16px; top: -10px; }
     .tcrew .crew { width: 64px; height: 77px; }
     .lineup { grid-template-columns: repeat(2, 1fr); }
-    .bar-row { grid-template-columns: 80px 1fr 74px; font-size: 15px; }
+    .s-hero { padding: var(--s4) var(--s2) var(--s8); }
+    .s-teams { padding: 0 var(--s1); }
+    .s-row { grid-template-columns: 64px minmax(0, 1fr) 88px; gap: var(--s1); }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -226,6 +280,50 @@
 </head>
 <body>
 <div id="stars"></div>
+<div class="sum-bg" id="sumBg" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050920"/><stop offset=".55" stop-color="#140f3c"/><stop offset="1" stop-color="#2a1034"/></linearGradient>
+      <radialGradient id="bgNeb1"><stop offset="0" stop-color="#a855f7" stop-opacity=".6"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bgNeb2"><stop offset="0" stop-color="#06b6d4" stop-opacity=".4"/><stop offset="1" stop-color="#06b6d4" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bgNeb3"><stop offset="0" stop-color="#ec4899" stop-opacity=".35"/><stop offset="1" stop-color="#ec4899" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bgPlanet" cx="32%" cy="26%" r="78%"><stop offset="0" stop-color="#ffe0a0"/><stop offset=".3" stop-color="#ff9f1c"/><stop offset=".68" stop-color="#c2410c"/><stop offset="1" stop-color="#3a0f04"/></radialGradient>
+      <radialGradient id="bgShade" cx="25%" cy="18%" r="95%"><stop offset=".5" stop-color="#05030f" stop-opacity="0"/><stop offset="1" stop-color="#05030f" stop-opacity=".85"/></radialGradient>
+      <radialGradient id="bgAtmo"><stop offset=".78" stop-color="#ffb347" stop-opacity="0"/><stop offset=".86" stop-color="#ffb347" stop-opacity=".5"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      <linearGradient id="bgHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b9cf0"/><stop offset=".5" stop-color="#4a58a8"/><stop offset="1" stop-color="#1d2659"/></linearGradient>
+      <linearGradient id="bgTrail" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffd27a"/><stop offset=".35" stop-color="#ff5e3a" stop-opacity=".7"/><stop offset="1" stop-color="#ff5e3a" stop-opacity="0"/></linearGradient>
+      <radialGradient id="bgWin" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffb347"/></radialGradient>
+      <filter id="bgSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="48"/></filter>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#bgSky)"/>
+    <g filter="url(#bgSoft)">
+      <ellipse cx="320" cy="240" rx="440" ry="260" fill="url(#bgNeb1)"/>
+      <ellipse cx="1120" cy="170" rx="400" ry="210" fill="url(#bgNeb2)"/>
+      <ellipse cx="720" cy="720" rx="520" ry="230" fill="url(#bgNeb3)"/>
+    </g>
+    <g id="bgStars"></g>
+    <circle cx="1280" cy="180" r="44" fill="#cdd6ff"/><circle cx="1298" cy="168" r="44" fill="#141039" opacity=".7"/>
+    <circle cx="1330" cy="1030" r="520" fill="url(#bgAtmo)"/>
+    <circle cx="1330" cy="1030" r="440" fill="url(#bgPlanet)"/>
+    <ellipse cx="1260" cy="900" rx="300" ry="40" fill="#7c2d12" opacity=".35" transform="rotate(-14 1330 1030)"/>
+    <ellipse cx="1300" cy="1000" rx="360" ry="34" fill="#ffd27a" opacity=".18" transform="rotate(-14 1330 1030)"/>
+    <circle cx="1330" cy="1030" r="440" fill="url(#bgShade)"/>
+    <ellipse cx="1330" cy="1030" rx="700" ry="120" fill="none" stroke="#ffd9a0" stroke-opacity=".4" stroke-width="16" transform="rotate(-14 1330 1030)"/>
+    <ellipse cx="1330" cy="1030" rx="760" ry="136" fill="none" stroke="#ffd9a0" stroke-opacity=".18" stroke-width="6" transform="rotate(-14 1330 1030)"/>
+    <g transform="translate(200 300) rotate(-10)">
+      <path d="M8 40 L-300 64 L8 88 Z" fill="url(#bgTrail)"/>
+      <path d="M90 2 L150 -44 L200 -44 L180 4 Z" fill="#2a3570"/>
+      <rect x="0" y="0" width="360" height="128" rx="64" fill="url(#bgHull)" stroke="#a9b6ff" stroke-opacity=".6" stroke-width="3"/>
+      <ellipse cx="170" cy="24" rx="140" ry="10" fill="#fff" opacity=".22"/>
+      <g id="bgWindows">
+        <circle cx="110" cy="64" r="26" fill="url(#bgWin)"/><circle class="win-crew" cx="110" cy="70" r="16"/>
+        <circle cx="190" cy="64" r="26" fill="url(#bgWin)"/><circle class="win-crew" cx="190" cy="70" r="16"/>
+        <circle cx="270" cy="64" r="26" fill="url(#bgWin)"/><circle class="win-crew" cx="270" cy="70" r="16"/>
+      </g>
+    </g>
+  </svg>
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+</div>
 
 <main id="app">
   <!-- HOME -->
@@ -308,17 +406,21 @@
 
   <!-- SUMMARY -->
   <section id="summary" class="screen">
-    <div class="panel">
-      <h1>Mission Complete! 🎉</h1>
-      <div class="bigstars" id="sumStars"></div>
-      <p class="sub" id="sumLine"></p>
-      <div class="rcards" id="sumTeams"></div>
-      <div class="row" style="margin-top:18px">
-        <button class="btn big" id="againBtn">🚀 Play again</button>
+    <div class="sum-wrap">
+      <div class="glass s-hero" id="sumHero">
+        <p class="s-num" id="sumNum" aria-live="polite"></p>
+        <p class="t-title s-label" id="sumLabel"></p>
+        <p class="t-body s-title" id="sumTitle"></p>
+        <p class="t-meta s-meta" id="sumMeta"></p>
+        <div class="s-stats" id="sumStats"></div>
+      </div>
+      <div class="s-teams" id="sumTeams"></div>
+      <div class="glass s-actions">
+        <button class="btn" id="againBtn">🚀 Play again</button>
         <button class="btn ghost" id="copyBtn">📋 Copy results</button>
         <button class="btn ghost" id="homeBtn">🏠 Home</button>
+        <textarea id="resultsText" readonly style="display:none"></textarea>
       </div>
-      <textarea class="results" id="resultsText" readonly style="display:none"></textarea>
     </div>
   </section>
 </main>
@@ -435,29 +537,45 @@
   }
 
   // Original crewmate design: round helmet with friendly eyes, antenna, K badge.
+  // 3D-shaded crewmate: sphere gradients, rim light, specular glints, contact shadow.
   function crewSVG(color, opts = {}) {
-    const dark = shade(color, -55);
+    const dark = shade(color, -80), mid = shade(color, -35), light = shade(color, 70);
     const id = 'g' + Math.random().toString(36).slice(2, 8);
     const mouth = opts.sneaky
       ? '<path d="M41 55 q9 -5 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'
       : '<path d="M41 53 q9 8 18 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>';
-    return `<svg viewBox="0 0 100 120" aria-hidden="true">
-      <defs><radialGradient id="${id}" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#3d5a9e"/><stop offset="1" stop-color="#121c3d"/></radialGradient></defs>
-      <line x1="50" y1="16" x2="50" y2="4" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="50" cy="4" r="5" fill="#ffd23f"/>
-      <rect x="30" y="96" width="15" height="20" rx="7" fill="${dark}"/>
-      <rect x="55" y="96" width="15" height="20" rx="7" fill="${dark}"/>
-      <ellipse cx="20" cy="80" rx="8" ry="12" fill="${dark}"/>
-      <ellipse cx="80" cy="80" rx="8" ry="12" fill="${dark}"/>
-      <rect x="22" y="62" width="56" height="44" rx="22" fill="${color}"/>
-      <circle cx="50" cy="84" r="10" fill="#fff" opacity=".9"/>
+    const ball = (gid) => `<radialGradient id="${id}${gid}" cx="34%" cy="28%" r="78%"><stop offset="0" stop-color="${light}"/>` +
+      `<stop offset=".4" stop-color="${color}"/><stop offset=".82" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>`;
+    return `<svg viewBox="0 0 100 124" aria-hidden="true">
+      <defs>${ball('h')}${ball('b')}${ball('l')}
+        <radialGradient id="${id}v" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#5b7fd8"/><stop offset=".55" stop-color="#1c2b62"/><stop offset="1" stop-color="#070c22"/></radialGradient>
+        <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="${id}s"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <radialGradient id="${id}k" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9cfe0"/></radialGradient>
+        <radialGradient id="${id}y" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#c78a00"/></radialGradient>
+      </defs>
+      <ellipse cx="50" cy="118" rx="32" ry="6" fill="url(#${id}s)"/>
+      <line x1="50" y1="16" x2="50" y2="5" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="50" cy="5" r="5.5" fill="url(#${id}y)"/>
+      <rect x="29" y="96" width="16" height="20" rx="8" fill="url(#${id}l)"/>
+      <rect x="55" y="96" width="16" height="20" rx="8" fill="url(#${id}l)"/>
+      <ellipse cx="19" cy="80" rx="8.5" ry="12.5" fill="url(#${id}l)"/>
+      <ellipse cx="81" cy="80" rx="8.5" ry="12.5" fill="url(#${id}l)"/>
+      <rect x="22" y="62" width="56" height="44" rx="22" fill="url(#${id}b)"/>
+      <ellipse cx="50" cy="68" rx="24" ry="7" fill="#000" opacity=".28"/>
+      <ellipse cx="33" cy="76" rx="4" ry="8" fill="#fff" opacity=".28" transform="rotate(20 33 76)"/>
+      <circle cx="50" cy="85" r="10.5" fill="#000" opacity=".22"/>
+      <circle cx="50" cy="84" r="10" fill="url(#${id}k)"/>
       <text x="50" y="89.5" text-anchor="middle" font-size="15" font-weight="900" fill="${dark}" font-family="Arial, sans-serif">K</text>
-      <circle cx="50" cy="44" r="31" fill="${color}"/>
-      <ellipse cx="50" cy="46" rx="23" ry="19" fill="url(#${id})"/>
+      <circle cx="50" cy="44" r="31" fill="url(#${id}h)"/>
+      <path d="M72 62 a31 31 0 0 0 9 -24" stroke="${light}" stroke-width="2.5" fill="none" opacity=".55" stroke-linecap="round"/>
+      <ellipse cx="50" cy="46" rx="23" ry="19" fill="url(#${id}v)" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
       <ellipse cx="41" cy="44" rx="5.5" ry="7" fill="#fff"/><ellipse cx="59" cy="44" rx="5.5" ry="7" fill="#fff"/>
       <circle cx="${opts.sneaky ? 39 : 42}" cy="45" r="3" fill="#111"/><circle cx="${opts.sneaky ? 57 : 60}" cy="45" r="3" fill="#111"/>
+      <circle cx="${opts.sneaky ? 40 : 43}" cy="43.5" r="1" fill="#fff"/><circle cx="${opts.sneaky ? 58 : 61}" cy="43.5" r="1" fill="#fff"/>
       ${mouth}
-      <path d="M33 34 q6 -8 14 -6" stroke="#fff" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>
+      <ellipse cx="44" cy="34" rx="14" ry="5" fill="url(#${id}g)" transform="rotate(-12 44 34)"/>
+      <ellipse cx="34" cy="25" rx="6" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-35 34 25)"/>
     </svg>`;
   }
   const crewHTML = (color, hat, extraClass = '', opts) =>
@@ -577,6 +695,7 @@
   // ---------- screens ----------
   function show(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+    document.body.classList.toggle('on-summary', id === 'summary');
     window.scrollTo(0, 0);
   }
 
@@ -590,6 +709,15 @@
       s.style.animationDelay = Math.random() * 3 + 's';
       box.appendChild(s);
     }
+  })();
+
+  (function makeBgStars() {
+    const g = $('#bgStars'); let h = '';
+    for (let i = 0; i < 160; i++) {
+      h += `<circle class="${i % 4 ? '' : 'bg-star'}" cx="${(Math.random() * 1600).toFixed(0)}" cy="${(Math.random() * 1000).toFixed(0)}" ` +
+        `r="${(0.6 + Math.random() * 1.6).toFixed(1)}" fill="#fff" opacity="${(0.3 + Math.random() * 0.7).toFixed(2)}" style="animation-delay:${(Math.random() * 4).toFixed(1)}s"/>`;
+    }
+    g.innerHTML = h;
   })();
 
   // ---------- home / teams ----------
@@ -972,6 +1100,19 @@
   });
 
   // ---------- summary ----------
+  function countUp(el, target) {
+    if (target === null) { el.textContent = '—'; return; }
+    const set = (v) => { el.innerHTML = `${v}<span class="pct">%</span>`; };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { set(target); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 1000);
+      set(Math.round(target * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   function finish() {
     G.meeting = null;
     G.over = true;
@@ -990,32 +1131,41 @@
     const winners = G.teams.filter((t) => t.stars === best);
     const ranked = G.n > 1 ? stats.slice().sort((a, b) => b.t.stars - a.t.stars || pct(b.c, b.tr) - pct(a.c, a.tr)) : stats;
 
-    if (G.n === 1) {
-      const s = stats[0];
-      $('#sumStars').textContent = '⭐'.repeat(Math.max(1, Math.min(5, Math.round((pct(s.c, s.tr) / 100) * 5))));
-      $('#sumLine').textContent = `You earned ${s.t.stars} star${s.t.stars === 1 ? '' : 's'} and finished ${s.res.filter((r) => !r.skipped).length} tasks!`;
-    } else {
-      $('#sumStars').textContent = '';
-      $('#sumLine').textContent = best > 0
-        ? `The whole crew fixed the ship! Most stars: ${winners.map((t) => t.name).join(' & ')} 👑`
-        : 'The whole crew fixed the ship!';
-    }
-    const bar = (label, c, t) => `<div class="bar-row"><div>${label}</div><div class="bar"><div style="width:${pct(c, t)}%"></div></div><div>${c}/${t} · ${pct(c, t)}%</div></div>`;
+    const allC = stats.reduce((a, s) => a + s.c, 0), allT = stats.reduce((a, s) => a + s.tr, 0);
+    const done = G.results.filter((r) => !r.skipped).length;
+    const totalStars = G.teams.reduce((a, t) => a + t.stars, 0);
+    const mR = G.teams.reduce((a, t) => a + t.meetRight, 0), mT = G.teams.reduce((a, t) => a + t.meetTotal, 0);
+    const toPractice = G.results.filter((r) => r.tries > r.correct || r.skipped).length;
+    const when = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const lead = G.n > 1 && best > 0 ? winners[0] : G.teams[0];
+    $('#sumHero').style.setProperty('--win', lead.color);
+    countUp($('#sumNum'), allT ? pct(allC, allT) : null);
+    $('#sumLabel').textContent = G.n > 1 ? 'of the crew’s K sounds were clear' : 'of your K sounds were clear';
+    $('#sumTitle').textContent = G.n > 1
+      ? (best > 0 ? `Mission complete! Most stars: ${winners.map((t) => t.name).join(' & ')} 👑` : 'Mission complete! The whole crew fixed the ship.')
+      : 'Mission complete! You fixed the ship. 🎉';
+    $('#sumMeta').textContent = `${allC} of ${allT} tries · ${done} task${done === 1 ? '' : 's'} done · ${G.n > 1 ? G.n + ' teams' : 'Solo'} · ${when}`;
+    const stat = (n, l) => `<div class="s-stat"><span class="t-title">${n}</span><span class="t-meta">${l}</span></div>`;
+    $('#sumStats').innerHTML = stat('⭐ ' + totalStars, 'stars earned') +
+      (mT ? stat(`${mR}/${mT}`, 'sneaky ones found first try') : '') +
+      stat(toPractice, toPractice === 1 ? 'word to practice' : 'words to practice');
+    const row = (label, c, t) => `<div class="s-row"><span class="t-meta">${label}</span><div class="s-bar"><div style="width:${pct(c, t)}%"></div></div><span class="t-meta v">${c}/${t} · ${pct(c, t)}%</span></div>`;
     $('#sumTeams').innerHTML = ranked.map((s, rank) => {
       const practice = s.res.filter((r) => r.tries > r.correct || r.skipped);
       const crown = G.n > 1 && s.t.stars === best && best > 0 ? ' 👑' : '';
-      return `<div class="rcard" style="--tc:${s.t.color}">
-        <div class="rhead">${G.n > 1 ? `<span class="rank">#${rank + 1}</span>` : ''}<div class="crew">${crewInner(s.t)}</div>
-          <span>${esc(s.t.name)}${crown}</span><span class="rstars">⭐ ${s.t.stars}</span></div>
-        ${s.res.length ? `<div class="bars">${POSITIONS.filter((p) => s.by[p].tries).map((p) => bar(POS_NAME[p], s.by[p].correct, s.by[p].tries)).join('')}
-          ${s.t.meetTotal ? bar('🚨 Listening', s.t.meetRight, s.t.meetTotal) : ''}</div>
-          ${practice.length
-            ? `<div class="practice-list"><span class="muted">Keep practicing:</span>${practice.map((r) =>
-                `<span class="chip">${esc(r.say)} <small>(${POS_NAME[r.pos].toLowerCase()}${r.skipped ? ', skipped' : ''})</small></span>`).join('')}</div>`
-            : '<p class="muted">Every word was clear on the first try. 🌟</p>'}`
-        : '<p class="muted">No turns yet.</p>'}
-      </div>`;
+      return `<article class="glass s-team" style="--tc:${s.t.color}">
+        <header class="s-head"><div class="crew">${crewInner(s.t)}</div>
+          <div class="s-name"><span class="t-body">${esc(s.t.name)}${crown}</span>
+            <span class="t-meta">${G.n > 1 ? `#${rank + 1} · ` : ''}${s.tr ? `${pct(s.c, s.tr)}% clear · ${s.c} of ${s.tr} tries` : 'No turns yet'}</span></div>
+          <div class="s-stars"><span class="t-title">${s.t.stars}</span><span class="t-meta">stars</span></div></header>
+        ${s.res.length ? `<div class="s-rows">${POSITIONS.filter((p) => s.by[p].tries).map((p) => row(POS_NAME[p], s.by[p].correct, s.by[p].tries)).join('')}
+          ${s.t.meetTotal ? row('Listening', s.t.meetRight, s.t.meetTotal) : ''}</div>
+        <div class="s-chips">${practice.length
+          ? `<span class="t-meta">Keep practicing:</span>${practice.map((r) => `<span class="s-chip">${esc(r.say)} · ${POS_NAME[r.pos].toLowerCase()}${r.skipped ? ', skipped' : ''}</span>`).join('')}`
+          : '<span class="t-meta">Every word was clear on the first try 🌟</span>'}</div>` : ''}
+      </article>`;
     }).join('');
+    document.querySelectorAll('#sumBg .win-crew').forEach((c, i) => c.setAttribute('fill', G.teams[i % G.n].color));
 
     const date = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     const lines = [`K Sound Mission: ${date}${G.n > 1 ? ` (${G.n} teams)` : ''}`];
